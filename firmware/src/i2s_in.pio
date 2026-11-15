@@ -1,0 +1,61 @@
+; I2S receiver for one or two ICS-43434 MEMS mics, run as the clock master.
+;
+; Side-set bit 0 drives BCLK, bit 1 drives WS (LRCLK); BCLK and WS are
+; consecutive GPIOs. Each bit takes two instructions: BCLK low, then BCLK
+; high while the data pin is sampled. The mic changes data on the falling
+; edge, so it is stable at the rising edge.
+;
+; Standard I2S framing: 32-bit slots, MSB first, and WS changes one BCLK
+; before the MSB of each slot. With autopush at 32 bits, the RX FIFO gets
+; one word per slot: left, then right. The mic's 24-bit sample is in the top
+; 24 bits of each word.
+;
+; Run the state machine at 2 x 64 x sample rate (6.144 MHz for 48 kHz).
+
+.program i2s_in
+.side_set 2
+
+public entry_point:
+.wrap_target
+    set x, 29           side 0b00   ; left slot, MSB: BCLK low
+left_bits:
+    in pins, 1          side 0b01   ; BCLK high, sample
+    jmp x-- left_bits   side 0b00   ; BCLK low for the next bit
+    in pins, 1          side 0b01   ; left bit 30
+    nop                 side 0b10   ; left bit 31, BCLK low, WS -> right
+    in pins, 1          side 0b11   ; left bit 31 (autopush: left word)
+    set x, 29           side 0b10   ; right slot, MSB: BCLK low
+right_bits:
+    in pins, 1          side 0b11
+    jmp x-- right_bits  side 0b10
+    in pins, 1          side 0b11   ; right bit 30
+    nop                 side 0b00   ; right bit 31, BCLK low, WS -> left
+    in pins, 1          side 0b01   ; right bit 31 (autopush: right word)
+.wrap
+
+% c-sdk {
+#include "hardware/clocks.h"
+#include "hardware/gpio.h"
+
+static inline void i2s_in_program_init(PIO pio, uint sm, uint offset,
+                                       uint pin_bclk, uint pin_data,
+                                       float sm_clock_hz) {
+    pio_sm_config c = i2s_in_program_get_default_config(offset);
+
+    sm_config_set_in_pins(&c, pin_data);
+    sm_config_set_sideset_pins(&c, pin_bclk);
+    sm_config_set_in_shift(&c, false, true, 32);   // shift left (MSB first), autopush every 32 bits
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+    sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / sm_clock_hz);
+
+    pio_gpio_init(pio, pin_bclk);
+    pio_gpio_init(pio, pin_bclk + 1);
+    pio_gpio_init(pio, pin_data);
+    gpio_pull_down(pin_data);                       // the mic leaves the low 8 bits floating
+
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_bclk, 2, true);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin_data, 1, false);
+
+    pio_sm_init(pio, sm, offset + i2s_in_offset_entry_point, &c);
+}
+%}

@@ -4,7 +4,7 @@ A tiny handheld USB microphone for talking softly to AI agents (the Claude deskt
 
 Built from off-the-shelf parts and a 3D-printed shell. No custom PCB for now.
 
-Status (15 November 2026): requirements and concept settled, parts ordered, shape being explored with playdough models. Firmware not started in this repo yet.
+Status (15 November 2026): requirements and concept settled, parts ordered, shape being explored with playdough models. First firmware written and building (`firmware/`), not yet tested on hardware.
 
 ## Requirements
 
@@ -134,6 +134,5 @@ The current leaning is a cute, chubby shape with a restrained palette: light gre
 
 1. Build playdough models of the shape. Photograph the keepers next to a ruler.
 2. Pick a visual style and brief an image model for renders of the chosen shape.
-3. Write and build the firmware for the XIAO RP2350.
-4. When parts arrive, test on bare boards: audio on the Mac, the shortcut with the Claude app, and the switch noise comparison.
-5. Design the shell in CAD around the measured parts and the chosen switch.
+3. When parts arrive, flash `firmware/release/ptt_mic.uf2` and test on bare boards (see `firmware/README.md`): audio on the Mac, dictation through ChatGPT into Claude and Codex, and the switch noise comparison.
+4. Design the shell in CAD around the measured parts and the chosen switch.
