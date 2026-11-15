@@ -24,7 +24,7 @@ This review is of the v20 CAD in `cad/build_models.py`. Overhangs and part overl
 | Shell, option B | PLA or PETG | Each half flat on its split face, plus two loose tongue strips | None |
 | Switch plate | PLA or PETG | Flat | None |
 | Cable boot | TPU 95A, or PLA for a test | Wide end down | None |
-| Key | Resin recommended; FDM at 0.08 mm works for tests | Top face down | None |
+| Key | PLA or PETG at 0.08 mm | Top face down, socket up (the cross prints as a vertical hole, its most accurate orientation) | None |
 
 **How the orientation evolved:**
 - **v20:** single halves stood upright. On a Bambu A1 mini, which moves its bed along Y, the 24 × 12 mm footprints broke loose.
@@ -69,7 +69,8 @@ The flat option stays as a fallback. The arch interior suits both.
    - The online data only gives the switch's total height, not the stem and housing heights separately. My derived numbers don't quite close: with them, the socket would bottom out on the housing before full travel.
    - **To do:** measure a real switch with calipers: the stem height above the housing, the housing-top size and the housing height above the plate. The cap is still modelled as solid.
    - At 14 mm wide, the key is close to the limit where it can surround the housing.
-2. **Fit of the cross socket.** In FDM at 0.4 mm it's marginal. Print a strip of sockets at 4.0–4.3 mm and keep the one that grips. Or get the key resin printed (JLC3DP and similar, a few euros).
+2. **Fit of the cross socket.** Use the T2 strip to find the size that grips.
+3. **Key wall (fixed in v22.1).** The first key's hollow was a straight box inside a tapered key. It broke through the taper at the corners, and the top came off in the print. The hollow now follows the outside: 1.22–1.25 mm walls everywhere (checked by slicing the mesh) and a 1.2 mm top.
 3. **Measure on arrival:**
    - the XIAO's thickness and USB socket position
    - the plug housing size, to set the plug pocket and stop block

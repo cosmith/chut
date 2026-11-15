@@ -1,4 +1,4 @@
-# Test print: PTT mic stick (v22)
+# Test print: PTT mic stick (v22.1)
 
 Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the files with `python3 cad/export_print.py`.
 
@@ -30,8 +30,7 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 | File | Qty | Notes |
 |---|---|---|
 | `3a_switch_plate_14.0.stl` / `3b_switch_plate_14.1.stl` | 1 | Use whichever hole size won on T3 |
-| `4a_key_FDM_flat-top.stl` | 1 | Top face on the bed |
-| `4b_key_RESIN_dished.stl` | 1 | Only for a resin printer or a printing service |
+| `4_key.stl` | 1 | Top face on the bed, socket up. Print at 0.08 mm Extra Fine. Even 1.25 mm walls (fixed in v22.1). |
 | `5_cable_boot_TPU-or-PLA.stl` | 1 | |
 
 ### How the halves close
@@ -45,7 +44,7 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 
 | Setting | Option A (paired, upright) | Option B and small parts |
 |---|---|---|
-| Process | 0.12 mm Fine | 0.12 mm Fine (0.08 mm for the key) |
+| Process | 0.12 mm Fine | 0.12 mm Fine; 0.08 mm Extra Fine for the key |
 | Wall loops | 4 | 4 |
 | Sparse infill | 15% gyroid | 15% gyroid |
 | Support | **Off** | **Off** |

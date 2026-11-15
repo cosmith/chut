@@ -46,24 +46,44 @@ def cross_hole(w, t, depth):
     return Box(w, t, depth) + Box(t, w, depth)
 
 
-def hollow_key(cap, plate_y, z, length, width, socket_w=4.15, socket_t=1.35, dished=True):
-    """Turn the solid key into a printable one: a hollow underside with walls
-    of 1.2 mm and a cross socket for the MX stem. The socket and clearances
-    are first guesses, to be checked with the socket test strip."""
-    top = R + 3.5                          # top of the key (proud 3.5)
-    ceiling = top - 1.2                    # inside of the key's top wall
+def hollow_key(cap, plate_y, z, length, width, socket_w=4.15, socket_t=1.35, dished=False, wall=1.25):
+    """Hollow the key with an even wall: the cavity follows the outside (a
+    straight skirt, then a taper parallel to the key's tapered top) and stops
+    1.2 mm under the top. A cross socket for the MX stem hangs from that
+    ceiling. Socket size and clearances are first guesses (see T2)."""
+    from build123d import BuildPart, BuildSketch, RectangleRounded, loft
+    shrink = 2.4                                   # outer top is 2.4 mm smaller than the base (low_keycap)
+    top = R + 3.5
+    taper_from = math.sqrt(R * R - (width / 2) ** 2) - 0.3
     bottom = plate_y + M["SKIRT_ABOVE_PLATE"]
-    cav_h = ceiling - bottom
-    cavity = Pos(0, -(bottom + cav_h / 2), z) * Box(width - 2.4, cav_h, length - 2.4)
-    cap = cap - cavity
+    ceiling = top - 1.2
+    frac = (ceiling - taper_from) / (top - taper_from)
+    in_l0, in_w0 = length - 2 * wall, width - 2 * wall
+    in_l1, in_w1 = in_l0 - shrink * frac, in_w0 - shrink * frac
+
+    def pl(h):
+        return Plane(origin=(0, -h, z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
+
+    with BuildPart() as cv:
+        with BuildSketch(pl(bottom - 0.5)):
+            RectangleRounded(in_l0, in_w0, 1.4)
+        with BuildSketch(pl(taper_from)):
+            RectangleRounded(in_l0, in_w0, 1.4)
+        loft()
+    with BuildPart() as cv2:
+        with BuildSketch(pl(taper_from)):
+            RectangleRounded(in_l0, in_w0, 1.4)
+        with BuildSketch(pl(ceiling)):
+            RectangleRounded(in_l1, in_w1, 0.8)
+        loft()
+    cap = cap - (cv.part + cv2.part)
     stem_depth = 3.8
     boss = Pos(0, -(ceiling - stem_depth / 2), z) * Rot(90, 0, 0) * Cylinder(2.75, stem_depth)
     hole = Pos(0, -(ceiling - stem_depth / 2 + 0.3), z) * Rot(90, 0, 0) * cross_hole(socket_w, socket_t, stem_depth + 0.6)
     cap = cap + boss - hole
     if not dished:
         # FDM: fill the 0.45 mm dish so the top prints flat on the bed
-        flat = Pos(0, -(top - 0.3), z) * Box(width - 3.0, 0.6, length - 3.0)
-        cap = cap + flat
+        cap = cap + (Pos(0, -(top - 0.3), z) * Box(width - 3.0, 0.6, length - 3.0))
     return cap
 
 
@@ -101,9 +121,7 @@ save("3b_switch_plate_14.1", plate_141)
 
 # Key: top face down. FDM version has a flat top; resin version keeps the dish.
 key_fdm = hollow_key(parts["button"], floor, btn_z, kl, kw, dished=False)
-key_resin = hollow_key(parts["button"], floor, btn_z, kl, kw, dished=True)
-save("4a_key_FDM_flat-top", Rot(90, 0, 0) * key_fdm)       # -Y (top) becomes -Z (bed)
-save("4b_key_RESIN_dished", Rot(90, 0, 0) * key_resin)
+save("4_key", Rot(90, 0, 0) * key_fdm)                   # top face on the bed, socket up
 
 # Cable boot: wide end down
 save("5_cable_boot_TPU-or-PLA", Rot(180, 0, 0) * parts["boot"])
