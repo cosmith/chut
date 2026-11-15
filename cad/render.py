@@ -333,6 +333,32 @@ def shot_stick_views(colorway, out):
     render(out)
 
 
+def floor_label(body, loc, size=0.006):
+    cu = bpy.data.curves.new("lbl", type="FONT")
+    cu.body = body
+    cu.size = size
+    cu.align_x = "CENTER"
+    ob = bpy.data.objects.new("lbl", cu)
+    bpy.context.collection.objects.link(ob)
+    ob.location = loc
+    ob.data.materials.append(material("lbl", (0.05, 0.05, 0.055), rough=0.7))
+
+
+def shot_chamfers(colorway, out, overhead=False):
+    """Stick ends with 1, 2 and 3 mm chamfers, side by side."""
+    reset()
+    studio()
+    for i, (name, label) in enumerate((("stickc1", "1 mm"), ("stick", "2 mm"), ("stickc3", "3 mm"))):
+        x = (i - 1) * 0.036
+        device(name, colorway, (x, 0.04, 0), 180)
+        floor_label(label, (x, -0.102, 0.0002))
+    if overhead:
+        camera((0.0, -0.035, 0.46), (0.0, -0.035, 0.0), lens=70, fstop=16)
+    else:
+        camera((0.0, -0.29, 0.11), (0.0, -0.085, 0.008), lens=85, fstop=16)
+    render(out)
+
+
 def shot_walkie_grille(colorway, out):
     reset()
     studio()
@@ -346,6 +372,8 @@ if __name__ == "__main__":
         lambda: shot_hero("stick", "main", "stick_hero"),
         lambda: shot_stick_views("main", "stick_views"),
         lambda: shot_grille_detail("main", "stick_grille"),
+        lambda: shot_chamfers("main", "chamfer_ends"),
+        lambda: shot_chamfers("main", "chamfer_top", overhead=True),
     ]
     only = [a for a in sys.argv if a.startswith("only=")]
     idx = [int(i) for i in only[0][5:].split(",")] if only else range(len(shots))

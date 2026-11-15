@@ -14,7 +14,8 @@ Run:  python3 cad/build_models.py      (writes cad/out/*.step and *.stl)
 import math
 from pathlib import Path
 from build123d import (
-    Align, Axis, Box, BuildPart, BuildSketch, Circle, Cone, Cylinder, Sphere, loft, Location, Mode, Plane,
+    Align, Axis, Box, BuildPart, BuildSketch, Circle, Cone, Cylinder, Sphere, loft,
+    chamfer as chamfer_fn, Location, Mode, Plane,
     Locations, BuildLine, Polyline, make_face, Pos, Rectangle, RectangleRounded, Rot, SlotOverall, Vector, export_step,
     export_stl, extrude, fillet, Compound, Part,
 )
@@ -188,7 +189,23 @@ def half_width(profile, a, y):
     return a * (1 - (abs(y) / a) ** 4) ** 0.25
 
 
-def build_stick(profile="round", key="square"):
+def custom_cap(R, plate_y, z, size=17.0, proud=2.0, skirt=SKIRT_ABOVE_PLATE):
+    """Custom low-profile key for the stick: a square tile with rounded corners
+    and straight sides whose top follows the tube (radius R + proud). It is
+    hollow underneath in reality (stem socket); modelled solid here."""
+    tile = Pos(0, -(R + 5), z) * Box(size, 2 * (R + 5), size)
+    tile = fillet(tile.edges().filter_by(Axis.Y), radius=2.5)
+    crown = Pos(0, 0, z - 20) * Cylinder(R + proud, 40, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    cap = tile & crown
+    cap = cap - Box(200, 200, 200, align=(Align.CENTER, Align.MIN, Align.CENTER)).moved(Location((0, plate_y - skirt, 0)))
+    try:
+        cap = fillet(cap.edges().filter_by(lambda e: e.center().Y < -(R + proud) + 1.2), radius=0.8)
+    except Exception:
+        pass
+    return cap
+
+
+def build_stick(profile="round", key="custom", chamfer=2.0):
     L, D = STICK_L, STICK_D
     R = D / 2
 
@@ -196,16 +213,19 @@ def build_stick(profile="round", key="square"):
         return Pos(0, 0, z0) * extrude(section(profile, a), amount=length)
 
     body = prism(R, L)
-    for grp, rad in ((-1, 0.8), (0, 2.0)):
-        try:
-            body = fillet(body.edges().group_by(Axis.Z)[grp], radius=rad)
-        except Exception:
-            pass
+    try:
+        body = fillet(body.edges().group_by(Axis.Z)[0], radius=2.0)
+    except Exception:
+        pass
+    try:
+        body = chamfer_fn(body.edges().group_by(Axis.Z)[-1], length=chamfer)
+    except Exception:
+        pass
 
-    # Flat top: a 1.4 mm bezel around a recessed grille plate with slits
-    bezel = 1.4
-    shell = body - prism(R - bezel, 5.0, L - 1.2) - prism(R - WALL, L - WALL - 1.2, WALL)
-    plate_a = R - bezel - 0.1
+    # Flat top: a 1 mm bezel inside the chamfer, around a recessed grille plate with slits
+    pocket_a = R - chamfer - 1.0
+    shell = body - prism(pocket_a, 5.0, L - 1.2) - prism(R - WALL, L - WALL - 1.2, WALL)
+    plate_a = pocket_a - 0.1
     dome = prism(plate_a, 0.6, L - 1.2)
     for k in range(-3, 4):
         y = k * 2.3
@@ -220,12 +240,19 @@ def build_stick(profile="round", key="square"):
     # One key on the front (-Y). The skirt reaches down into the well so the
     # cap reads as seated; the top stands 5 mm proud of the body.
     btn_z, btn_h = L - 42.0, 28.0 if key == "rect" else 18.0
-    floor = R + CAP_ABOVE_PLATE - CAP_TOP_OVER_PLATE     # plate 3.5 mm in front of the axis
+    if key == "custom":
+        proud = 2.0
+        floor = R + proud - 11.4    # MX stem top is 10.2 above the plate, plus a 1.2 mm cap top
+    else:
+        floor = R + CAP_ABOVE_PLATE - CAP_TOP_OVER_PLATE
     kplane = Plane(origin=(0, -floor, btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
     cap_plane = Plane(origin=(0, -(floor + SKIRT_ABOVE_PLATE), btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
     if key == "rect":
         shell = key_well(shell, kplane, well_w=19.0, well_l=29.0, depth_out=12)
         cap = keycap(cap_plane, height=CAP_TOTAL_H)
+    elif key == "custom":
+        shell = key_well(shell, kplane, well_w=18.0, well_l=18.0, depth_out=14)
+        cap = custom_cap(R, -floor, btn_z, size=17.0, proud=proud)
     elif key == "square":
         shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12)
         cap = keycap(cap_plane, units=1.0, height=CAP_TOTAL_H)
@@ -320,7 +347,11 @@ def build_walkie():
 if __name__ == "__main__":
     # The walkie-talkie and the other stick variants were dropped after v10;
     # see cad/renders/history/ and git history.
-    variants = (("stick", build_stick),)
+    variants = (
+        ("stick", build_stick),                                  # current: 2 mm chamfer
+        ("stickc1", lambda: build_stick(chamfer=1.0)),
+        ("stickc3", lambda: build_stick(chamfer=3.0)),
+    )
     for name, fn in variants:
         parts = fn()
         save(name, parts)
