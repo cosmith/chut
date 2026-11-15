@@ -237,7 +237,8 @@ def low_keycap(R, plate_y, z, proud, size=17.4, top=14.4, corner=2.6, skirt=SKIR
     dish_r = 30.0
     cap = cap - (Pos(0, -(top_y + dish_r - 0.45), z) * Rot(0, 90, 0) * Cylinder(dish_r, 40))
     try:
-        cap = fillet(cap.edges().filter_by(lambda e: e.center().Y < -(top_y - 1.0)), radius=0.6)
+        # 0.4 mm chamfer on the top edge (a fillet here tessellated into an open mesh)
+        cap = chamfer_fn(cap.edges().filter_by(lambda e: e.center().Y < -(top_y - 1.0)), length=0.4)
     except Exception:
         pass
     return cap

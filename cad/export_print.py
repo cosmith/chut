@@ -1,0 +1,121 @@
+"""Export print-ready STLs for a test run: every part in its print orientation,
+sitting on the bed (z = 0), plus small test pieces to check fits first.
+
+Run:  python3 cad/export_print.py      (writes print/*.stl)
+"""
+import math
+import runpy
+from pathlib import Path
+
+from build123d import (Align, Box, Cylinder, Locations, Pos, Rot, Text, extrude, export_stl, BuildSketch,
+                       Plane, Location)
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "print"
+OUT.mkdir(exist_ok=True)
+
+M = runpy.run_path(str(HERE / "build_models.py"), run_name="cad_lib")
+STICK_L, R = M["STICK_L"], M["STICK_D"] / 2
+
+
+def on_bed(part):
+    """Centre on X/Y and drop onto z = 0."""
+    bb = part.bounding_box()
+    return Pos(-(bb.min.X + bb.max.X) / 2, -(bb.min.Y + bb.max.Y) / 2, -bb.min.Z) * part
+
+
+def save(name, part):
+    import trimesh
+    part = on_bed(part)
+    path = str(OUT / f"{name}.stl")
+    export_stl(part, path, tolerance=0.01, angular_tolerance=0.1)
+    # Repair tessellation seams (merge duplicate vertices, close pinholes) so
+    # every slicer accepts the file.
+    m = trimesh.load(path)
+    if not m.is_watertight:
+        m.merge_vertices(digits_vertex=4)
+        trimesh.repair.fill_holes(m)
+        trimesh.repair.fix_normals(m)
+        m.export(path)
+    bb = part.bounding_box()
+    print(f"{name:28s} {bb.size.X:6.1f} x {bb.size.Y:6.1f} x {bb.size.Z:6.1f} mm  watertight={m.is_watertight}")
+
+
+# MX stem cross: 4.0 mm arms, 1.3 mm thick (nominal); socket printed slightly bigger.
+def cross_hole(w, t, depth):
+    return Box(w, t, depth) + Box(t, w, depth)
+
+
+def hollow_key(cap, plate_y, z, length, width, socket_w=4.15, socket_t=1.35, dished=True):
+    """Turn the solid key into a printable one: a hollow underside with walls
+    of 1.2 mm and a cross socket for the MX stem. The socket and clearances
+    are first guesses, to be checked with the socket test strip."""
+    top = R + 3.5                          # top of the key (proud 3.5)
+    ceiling = top - 1.2                    # inside of the key's top wall
+    bottom = plate_y + M["SKIRT_ABOVE_PLATE"]
+    cav_h = ceiling - bottom
+    cavity = Pos(0, -(bottom + cav_h / 2), z) * Box(width - 2.4, cav_h, length - 2.4)
+    cap = cap - cavity
+    stem_depth = 3.8
+    boss = Pos(0, -(ceiling - stem_depth / 2), z) * Rot(90, 0, 0) * Cylinder(2.75, stem_depth)
+    hole = Pos(0, -(ceiling - stem_depth / 2 + 0.3), z) * Rot(90, 0, 0) * cross_hole(socket_w, socket_t, stem_depth + 0.6)
+    cap = cap + boss - hole
+    if not dished:
+        # FDM: fill the 0.45 mm dish so the top prints flat on the bed
+        flat = Pos(0, -(top - 0.3), z) * Box(width - 3.0, 0.6, length - 3.0)
+        cap = cap + flat
+    return cap
+
+
+parts = M["build_stick"]()
+floor = R + 3.5 - 11.4
+btn_z = STICK_L - 42.0
+kl, kw = 24.0, 14.0
+
+# Shell halves: standing on the bottom end (as built: z = 0 is the bottom)
+save("1_front_half_PETG", parts["front"])
+save("2_back_half_PETG", parts["back"])
+
+# Switch plate: flat. Two hole sizes to find the one the switch clips into snugly.
+plate = parts["plate"]
+plate_flat = Rot(90, 0, 0) * plate                     # its normal (Y) becomes Z
+save("3a_switch_plate_14.0_PETG", plate_flat)
+_c = plate_flat.bounding_box().center()
+plate_141 = plate_flat - (Pos(_c.X, _c.Y, _c.Z) * Box(14.1, 14.1, 10))
+save("3b_switch_plate_14.1_PETG", plate_141)
+
+# Key: top face down. FDM version has a flat top; resin version keeps the dish.
+key_fdm = hollow_key(parts["button"], floor, btn_z, kl, kw, dished=False)
+key_resin = hollow_key(parts["button"], floor, btn_z, kl, kw, dished=True)
+save("4a_key_FDM_flat-top_PETG", Rot(90, 0, 0) * key_fdm)       # -Y (top) becomes -Z (bed)
+save("4b_key_RESIN_dished", Rot(90, 0, 0) * key_resin)
+
+# Cable boot: wide end down
+save("5_cable_boot_TPU", Rot(180, 0, 0) * parts["boot"])
+
+# --- Test pieces (print these first, ~20 min total) ---------------------------
+
+# Top end only: checks the slits, chamfer and the mic pocket fit (last 16 mm)
+cut = Pos(0, 0, STICK_L - 16) * Box(100, 100, 100, align=(Align.CENTER, Align.CENTER, Align.MIN))
+save("T1_top_end_test_PETG", (parts["front"] & cut) + (parts["back"] & cut))
+
+# Stem socket strip: four sockets 4.05 / 4.15 / 4.25 / 4.35 mm (arms 1.25..1.40 mm),
+# press a switch stem into each and keep the one that grips without cracking.
+strip = Box(36, 9, 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+for i, (w, t) in enumerate(((4.05, 1.25), (4.15, 1.30), (4.25, 1.35), (4.35, 1.40))):
+    x = -13.5 + i * 9
+    strip = strip - (Pos(x, 0, 1.2) * cross_hole(w, t, 6).moved(Location((0, 0, 3))))
+    with BuildSketch(Plane.XY.offset(5)) as sk:
+        with Locations((x, -3.4)):
+            Text(str(i + 1), font_size=2.6)
+    strip = strip - (Pos(0, 0, -0.4) * extrude(sk.sketch, amount=0.4))
+save("T2_stem_socket_test_PETG", strip)
+
+# Plate hole test: 13.9 / 14.0 / 14.1 / 14.2 mm holes in 1.5 mm plate
+ptest = Box(4 * 19 + 2, 20, 1.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+for i, h in enumerate((13.9, 14.0, 14.1, 14.2)):
+    x = -28.5 + i * 19
+    ptest = ptest - (Pos(x, 0, 0) * Box(h, h, 5))
+save("T3_plate_hole_test_PETG", ptest)
+
+print("done ->", OUT)
