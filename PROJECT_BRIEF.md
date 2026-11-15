@@ -17,17 +17,15 @@ Status (15 November 2026): requirements and concept settled, parts ordered, shap
 
 ## Concept
 
-- **Form:** two shortlisted shapes from the playdough models, both pressable with either the thumb or the index finger:
-  - **Stick:** about 110–125 mm long and 32–36 mm wide, a raised button pad on the front face near the top.
-  - **Walkie-talkie:** a flat slab about 100–110 mm long and 60 mm wide, a button on one edge near the top.
-  - Sizes are rough estimates from an angled photo; accurate measurements pending. Both are longer than the first 60 mm estimate, because the hand wants to wrap all four fingers around it. The parts need about 22 mm of width and 20 mm of depth at the switch.
-  - The pistol grip model was dropped.
-- **Grille:** on the top end, slanted 30–45° toward the user, held just under the mouth so the voice reaches it and the breath passes over it.
+- **Form (chosen):** a round stick, 24 mm across and 118 mm long, fully round so it works in any orientation. The concept CAD and renders are in `cad/` (current version v12). The walkie-talkie and pistol-grip shapes were dropped.
+- **Grille:** a flat top end with a small bezel and a slotted grille plate. The mic faces the mouth from just below the lips, whichever way the stick is held.
 - **Foam:** 5–8 mm of open-cell foam fills a pocket between the grille and the mic, with fine mesh under the grille. The mic's port is sealed so it only connects to the foam pocket.
-- **Button:** a thumb button on the same face as the grille, below it. The index finger braces the back. It uses a full-size keyboard switch with a custom 3D-printed cap.
+- **Button:** one square 1u keycap, purple, on one full-size MX switch, standing 3 mm proud. Thumb on the key, or turn the stick round to press it with the index finger.
 - **Layout inside:** in line, top to bottom: mic, switch, controller board. The board's own USB-C socket sits at the tail, so the cable is detachable.
 - **On the desk:** lies on its flat back, button and grille facing up, on a non-slip surface.
-- **Indicator:** the board's LED shows when audio is live. It isn't visible at the mouth, so the app's own recording indicator matters.
+- **Indicator:** an LED above the key, clear of the fingers, shows when audio is live.
+- **Colours:** dark grey case, purple key.
+- **Cable:** captive. The plug sits inside, and only a thin cable leaves through a strain-relief boot.
 
 ### Directions considered and dropped
 

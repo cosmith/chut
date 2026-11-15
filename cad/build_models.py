@@ -46,10 +46,11 @@ def screw_head(d=4.2, h=1.0):
 
 
 KEYCAP_H = 5.0          # low-profile keycap height
-CAP_ABOVE_PLATE = 5.0   # cap top stands this far proud of the body (top = plate + 10)
+CAP_ABOVE_PLATE = 3.0   # cap top stands this far proud of the body
+CAP_TOP_OVER_PLATE = 11.5  # MX: housing 6.6 + stem 3.6 above the plate, plus the cap's top wall
 SKIRT_ABOVE_PLATE = 1.5 # skirt reaches down to here so the cap reads as seated; the plate
                         # is narrowed to a frame under the skirt so the key keeps full travel
-CAP_TOTAL_H = 10.0 - SKIRT_ABOVE_PLATE
+CAP_TOTAL_H = CAP_TOP_OVER_PLATE - SKIRT_ABOVE_PLATE
 
 
 def round_keycap(plane, diameter=18.0, height=KEYCAP_H):
@@ -74,7 +75,8 @@ def keycap(plane, units=1.5, height=KEYCAP_H):
     """Low-profile MX keycap (placeholder for a real one): base on `plane`,
     long axis along plane X, rising along plane Z, cylindrical dish on top."""
     bw, bd = 19.05 * units - 0.95, 18.1
-    tw, td = bw - 3.0, 15.6
+    tw = bw - 3.0
+    td = tw if units == 1.0 else 15.6
     with BuildPart() as kp:
         with BuildSketch(plane):
             RectangleRounded(bw, bd, 1.2)
@@ -114,10 +116,10 @@ def mx_switch(plane):
     with BuildPart() as tp:
         with BuildSketch(plane):
             RectangleRounded(15.6, 15.6, 1.0)
-        with BuildSketch(plane.offset(5.0)):
+        with BuildSketch(plane.offset(6.6)):
             RectangleRounded(11.0, 11.0, 1.5)
         loft()
-    stem = loc * Pos(0, 0, 5.0 + 1.8) * Box(4.1, 1.3, 3.6) + loc * Pos(0, 0, 5.0 + 1.8) * Box(1.3, 4.1, 3.6)
+    stem = loc * Pos(0, 0, 6.6 + 1.8) * Box(4.1, 1.3, 3.6) + loc * Pos(0, 0, 6.6 + 1.8) * Box(1.3, 4.1, 3.6)
     return bottom + tp.part + stem
 
 
@@ -186,7 +188,7 @@ def half_width(profile, a, y):
     return a * (1 - (abs(y) / a) ** 4) ** 0.25
 
 
-def build_stick(profile="round", key="rect"):
+def build_stick(profile="round", key="square"):
     L, D = STICK_L, STICK_D
     R = D / 2
 
@@ -218,12 +220,15 @@ def build_stick(profile="round", key="rect"):
     # One key on the front (-Y). The skirt reaches down into the well so the
     # cap reads as seated; the top stands 5 mm proud of the body.
     btn_z, btn_h = L - 42.0, 28.0 if key == "rect" else 18.0
-    floor = 7.0
+    floor = R + CAP_ABOVE_PLATE - CAP_TOP_OVER_PLATE     # plate 3.5 mm in front of the axis
     kplane = Plane(origin=(0, -floor, btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
     cap_plane = Plane(origin=(0, -(floor + SKIRT_ABOVE_PLATE), btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
     if key == "rect":
         shell = key_well(shell, kplane, well_w=19.0, well_l=29.0, depth_out=12)
         cap = keycap(cap_plane, height=CAP_TOTAL_H)
+    elif key == "square":
+        shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12)
+        cap = keycap(cap_plane, units=1.0, height=CAP_TOTAL_H)
     else:
         shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12, round_well=True)
         cap = round_keycap(cap_plane, height=CAP_TOTAL_H)
@@ -313,12 +318,9 @@ def build_walkie():
 
 
 if __name__ == "__main__":
-    variants = (
-        ("stick", build_stick),                                            # round tube, 1.5u key
-        ("stickrk", lambda: build_stick(key="round")),                     # round tube, round key
-        ("sticksq", lambda: build_stick(profile="squircle")),             # squircle tube, 1.5u key
-        ("walkie", build_walkie),
-    )
+    # The walkie-talkie and the other stick variants were dropped after v10;
+    # see cad/renders/history/ and git history.
+    variants = (("stick", build_stick),)
     for name, fn in variants:
         parts = fn()
         save(name, parts)
