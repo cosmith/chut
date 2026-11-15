@@ -148,7 +148,7 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
     if is_stick:
         s = STICK
         yf = lambda x: -math.sqrt(s["R"] ** 2 - x * x) - 0.03   # on the curved front
-        bh = 18.0
+        bh = {"stickk1": 20.0, "stickk2": 24.0, "stickk3": 28.0, "stickk4": 32.0}.get(name, 17.4)
         led_z = s["btn_z"] + bh / 2 + 9.0
         text(root, "live", 1.9, Vector((2.0, yf(3.5), led_z)), mats["text"], FACE_NEG_Y, align="LEFT")
         text(root, "ptt—1", 3.2, Vector((0, yf(1.6), 32.0)), mats["text"], FACE_NEG_Y_VERT)
@@ -359,6 +359,22 @@ def shot_chamfers(colorway, out, overhead=False):
     render(out)
 
 
+def shot_key_variants(colorway, out, overhead=True):
+    """Numbered key variants side by side."""
+    reset()
+    studio()
+    names = ("stickk1", "stickk2", "stickk3", "stickk4")
+    for i, name in enumerate(names):
+        x = (i - 1.5) * 0.034
+        device(name, colorway, (x, -0.05, 0), 0)
+        floor_label(str(i + 1), (x, 0.082, 0.0002), size=0.008)
+    if overhead:
+        camera((0.0, 0.035, 0.42), (0.0, 0.035, 0.0), lens=60, fstop=16)
+    else:
+        camera((0.10, -0.20, 0.17), (0.0, 0.035, 0.0), lens=80, fstop=11)
+    render(out)
+
+
 def shot_walkie_grille(colorway, out):
     reset()
     studio()
@@ -369,9 +385,9 @@ def shot_walkie_grille(colorway, out):
 
 if __name__ == "__main__":
     shots = [
-        lambda: shot_hero("stick", "main", "stick_hero"),
-        lambda: shot_stick_views("main", "stick_views"),
-        lambda: shot_grille_detail("main", "stick_grille"),
+        lambda: shot_key_variants("main", "keys_top"),
+        lambda: shot_key_variants("main", "keys_angle", overhead=False),
+        lambda: shot_hero("stickk3", "main", "stick_hero"),
     ]
     only = [a for a in sys.argv if a.startswith("only=")]
     idx = [int(i) for i in only[0][5:].split(",")] if only else range(len(shots))

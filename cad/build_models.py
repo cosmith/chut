@@ -95,7 +95,8 @@ def keycap(plane, units=1.5, height=KEYCAP_H):
     return cap
 
 
-def key_well(shell, plane, well_w, well_l, depth_out, plate_t=1.5, round_well=False, corner_r=0.0):
+def key_well(shell, plane, well_w, well_l, depth_out, plate_t=1.5, round_well=False, corner_r=0.0,
+             plate_min=18.0):
     """Cut a flat-floored well for the keycap and add a 1.5 mm switch plate
     with the standard 14 x 14 mm MX cutout. `plane`: origin on the well floor,
     z_dir pointing out of the device, x_dir along the key's long axis."""
@@ -107,7 +108,7 @@ def key_well(shell, plane, well_w, well_l, depth_out, plate_t=1.5, round_well=Fa
         if corner_r > 0:
             well_box = fillet(well_box.edges().filter_by(Axis.Z), radius=corner_r)
         well = plane.location * Pos(0, 0, depth_out / 2) * well_box
-        plate = plane.location * Pos(0, 0, -plate_t / 2) * Box(well_l, well_w, plate_t)
+        plate = plane.location * Pos(0, 0, -plate_t / 2) * Box(max(well_l, plate_min), max(well_w, plate_min), plate_t)
     hole = plane.location * Box(14.0, 14.0, 10)
     return (shell - well) + (plate - hole)
 
@@ -208,23 +209,27 @@ def custom_cap(R, plate_y, z, size=17.0, proud=2.0, skirt=SKIRT_ABOVE_PLATE):
     return cap
 
 
-def low_keycap(R, plate_y, z, proud, size=17.4, top=14.4, corner=2.6, skirt=SKIRT_ABOVE_PLATE):
+def low_keycap(R, plate_y, z, proud, size=17.4, top=14.4, corner=2.6, skirt=SKIRT_ABOVE_PLATE,
+               length=None, width=None):
     """Keycap-style key, lower than a bought one: straight skirt hidden in the
     well, then a short tapered top with a shallow cylindrical dish, standing
     `proud` mm above the tube. Built along -Y (the front)."""
-    taper_from = R - 3.7                 # about where the tube surface meets the cap's edges
+    length = length or size
+    width = width or size
+    shrink = size - top
+    taper_from = math.sqrt(R * R - (width / 2) ** 2) - 0.3   # where the tube surface meets the cap's edges
     top_y = R + proud
     pl = Plane(origin=(0, -(plate_y + skirt), z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
     skirt_h = taper_from - (plate_y + skirt)
-    lower = Box(size, size, skirt_h)
+    lower = Box(length, width, skirt_h)
     lower = fillet(lower.edges().filter_by(Axis.Z), radius=corner)
     lower = pl.location * Pos(0, 0, skirt_h / 2) * lower
     tp = pl.offset(skirt_h)
     with BuildPart() as kp:
         with BuildSketch(tp):
-            RectangleRounded(size, size, corner)
+            RectangleRounded(length, width, corner)
         with BuildSketch(tp.offset(top_y - taper_from)):
-            RectangleRounded(top, top, corner - 0.6)
+            RectangleRounded(length - shrink, width - shrink, corner - 0.6)
         loft()
     cap = lower + kp.part
     dish_r = 30.0
@@ -236,7 +241,8 @@ def low_keycap(R, plate_y, z, proud, size=17.4, top=14.4, corner=2.6, skirt=SKIR
     return cap
 
 
-def build_stick(profile="round", key="custom", chamfer=2.0):
+def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(17.4, 17.4)):
+    """key_size: (length along the tube, width across it) of the custom key."""
     L, D = STICK_L, STICK_D
     R = D / 2
 
@@ -270,7 +276,8 @@ def build_stick(profile="round", key="custom", chamfer=2.0):
 
     # One key on the front (-Y). The skirt reaches down into the well so the
     # cap reads as seated; the top stands 5 mm proud of the body.
-    btn_z, btn_h = L - 42.0, 28.0 if key == "rect" else 18.0
+    btn_z = L - 42.0
+    btn_h = 28.0 if key == "rect" else (key_size[0] if key == "custom" else 18.0)
     if key == "custom":
         proud = 3.5
         floor = R + proud - 11.4    # MX stem top is 10.2 above the plate, plus a 1.2 mm cap top
@@ -282,8 +289,11 @@ def build_stick(profile="round", key="custom", chamfer=2.0):
         shell = key_well(shell, kplane, well_w=19.0, well_l=29.0, depth_out=12)
         cap = keycap(cap_plane, height=CAP_TOTAL_H)
     elif key == "custom":
-        shell = key_well(shell, kplane, well_w=18.6, well_l=18.6, depth_out=14, corner_r=3.0)
-        cap = low_keycap(R, floor, btn_z, proud)
+        kl, kw = key_size
+        corner = min(2.6, kw / 2 - 1.0)
+        shell = key_well(shell, kplane, well_w=kw + 1.2, well_l=kl + 1.2, depth_out=14, corner_r=corner + 0.6)
+        cap = low_keycap(R, floor, btn_z, proud, length=kl, width=kw, corner=corner,
+                         top=17.4 - 2.4)
     elif key == "square":
         shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12)
         cap = keycap(cap_plane, units=1.0, height=CAP_TOTAL_H)
@@ -379,7 +389,13 @@ if __name__ == "__main__":
     # The walkie-talkie and the other stick variants were dropped after v10;
     # see cad/renders/history/ and git history.
     # 2 mm chamfer chosen after comparing 1, 2 and 3 mm (v14).
-    variants = (("stick", build_stick),)
+    variants = (
+        ("stick", build_stick),                                          # v16 key, 17.4 x 17.4
+        ("stickk1", lambda: build_stick(key_size=(20.0, 15.0))),         # 1: 15 wide x 20 long
+        ("stickk2", lambda: build_stick(key_size=(24.0, 14.0))),         # 2: 14 x 24
+        ("stickk3", lambda: build_stick(key_size=(28.0, 13.0))),         # 3: 13 x 28
+        ("stickk4", lambda: build_stick(key_size=(32.0, 13.0))),         # 4: 13 x 32
+    )
     for name, fn in variants:
         parts = fn()
         save(name, parts)
