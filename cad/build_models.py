@@ -278,7 +278,44 @@ def usb_plug(z_top, y_c):
     return tongue + over
 
 
-def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0), internals=True):
+TONGUE_X = 10.6            # centre of the tongue/groove across the split face (mm from the axis)
+TONGUE_W, GROOVE_W = 0.8, 1.0
+TONGUE_H, GROOVE_D = 1.2, 1.5  # tongue reaches 1.2 mm past the front half's face; groove 1.5 deep
+DETENT_Z = (15.0, 40.0, 70.0, 95.0)
+
+
+def seam_joint(front, back, z0, z1, R, mode="tongue"):
+    """Tongue and groove along both long edges of the split face.
+    mode="tongue": tongue on the back half, groove in the front half, with
+    four snap detents (0.15 mm bumps that click into dimples).
+    mode="spline": grooves in both halves plus two loose tongue strips, for
+    printing the halves flat (a tongue can't print on the bed face)."""
+    g = SEAM_GAP / 2
+    length = z1 - z0
+    zc = (z0 + z1) / 2
+    extra = {}
+    for sx in (-1, 1):
+        x = sx * TONGUE_X
+        groove_f = Pos(x, -g - GROOVE_D / 2 + 0.01, zc) * Box(GROOVE_W, GROOVE_D, length + 1.0)
+        front = front - groove_f
+        if mode == "tongue":
+            tongue = Pos(x, g - (TONGUE_H + SEAM_GAP) / 2 + 0.01, zc) * Box(TONGUE_W, TONGUE_H + SEAM_GAP, length)
+            back = back + tongue
+            for z in DETENT_Z:
+                # bump on the tongue's outer face: 0.3 mm past the groove wall going in,
+                # then it drops into a dimple in that wall (the click)
+                xo = sx * (TONGUE_X + TONGUE_W / 2)
+                back = back + (Pos(xo, -g - 0.75, z) * Cylinder(0.4, 4.0))
+                xr = sx * (TONGUE_X + GROOVE_W / 2)
+                front = front - (Pos(xr, -g - 0.75, z) * Cylinder(0.45, 4.6))
+        else:
+            back = back - Pos(x, g + GROOVE_D / 2 - 0.01, zc) * Box(GROOVE_W, GROOVE_D, length + 1.0)
+            extra[f"spline{0 if sx < 0 else 1}"] = Pos(x, 0, zc) * Box(TONGUE_W, 2 * GROOVE_D - 0.4, length - 0.5)
+    return front, back, extra
+
+
+def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0), internals=True,
+                joint="tongue"):
     """key_size: (length along the tube, width across it) of the custom key."""
     L, D = STICK_L, STICK_D
     R = D / 2
@@ -372,7 +409,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
 
         # Board: XIAO lying flat, back face on two rails in the back half,
         # USB-C facing down into the captive plug.
-        xiao_z0, xiao_yb = 6.0 + PLUG_L + 3.0, 2.0
+        xiao_z0, xiao_yb = 6.0 + PLUG_L + 3.0, 0.7    # board's front face 0.3 mm past the seam, so the front half's clips stay on their side
         y_usb = xiao_yb - XIAO_T - 1.6
         plug = usb_plug(xiao_z0 + 3.6 - 1.0 - 7.3 / 2, y_usb)       # tongue fully in the receptacle
         board = xiao_board(xiao_z0, xiao_yb)
@@ -432,7 +469,17 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         screws.append(Pos(0, R - 1.15, z) * Rot(-90, 0, 0) * screw_head(d=4.0))
         inserts.append(Pos(0, -2.0, z) * Rot(90, 0, 0) * (Cylinder(1.6, 4.0) - Cylinder(0.9, 5.0)))
 
+    # Seam: inner bead so the wall is thick enough for a groove, then split.
+    j_z0, j_z1 = 4.0, L - 12.0          # stop below the mic pocket (wall is thinned there)
+    if internals:
+        bead_ring = (Pos(0, 0, j_z0) * Cylinder(R - WALL + 0.1, j_z1 - j_z0, align=(Align.CENTER, Align.CENTER, Align.MIN))) \
+            - (Pos(0, 0, j_z0 - 1) * Cylinder(9.2, j_z1 - j_z0 + 2, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+        bead = bead_ring & (Pos(0, 0, j_z0) * Box(2 * R, 5.0, j_z1 - j_z0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+        shell = shell + bead
     front, back = split_front_back(shell, y_split=0.0)
+    if internals and joint != "none":
+        front, back, joint_parts = seam_joint(front, back, j_z0 + 2, j_z1 - 2, R, mode=joint)
+        extra.update(joint_parts)
     parts = {"front": front, "back": back, "button": cap, "switch": switch,
              "led": led_pipe, "boot": boot, **extra}
     for k, sc in enumerate(screws):

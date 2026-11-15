@@ -72,11 +72,24 @@ floor = R + 3.5 - 11.4
 btn_z = STICK_L - 42.0
 kl, kw = 24.0, 14.0
 
-# Shell halves: lying on their flat split face, outside up. Stable on any
-# printer (the tall upright version failed on a bed-slinger); the pointed-arch
-# interior means no supports are needed.
-save("1_front_half", Rot(-90, 0, 0) * parts["front"])   # split face (+Y) onto the bed
-save("2_back_half", Rot(90, 0, 0) * parts["back"])      # split face (-Y) onto the bed
+# Shell halves, option A (best finish): both halves standing together, facing
+# each other 2.3 mm apart, joined by small break-off ties on internal
+# features, so the pair stands like a full tube (24 x 26 mm footprint).
+GAP = 2.0
+back_moved = Pos(0, GAP, 0) * parts["back"]
+ties = None
+for (tx, tz) in ((2.3, 52.0), (2.3, 104.0), (-5.0, 5.0), (5.0, 5.0),
+                 (-9.55, 25.0), (9.55, 25.0), (-9.55, 80.0), (9.55, 80.0)):
+    t = Pos(tx, GAP / 2, tz) * Box(0.8, GAP + 0.6, 1.0)
+    ties = t if ties is None else ties + t
+save("1_halves_upright_paired", parts["front"] + back_moved + ties)
+
+# Option B (most reliable on any printer): halves lying flat on the split face,
+# grooves in both, plus two loose tongue strips glued into one half.
+flat = M["build_stick"](joint="spline")
+save("1b_front_half_flat", Rot(-90, 0, 0) * flat["front"])   # split face (+Y) onto the bed
+save("1b_back_half_flat", Rot(90, 0, 0) * flat["back"])      # split face (-Y) onto the bed
+save("1b_tongue_strip_x2", Rot(0, 90, 0) * flat["spline0"])   # lying on its side, 0.8 mm tall
 
 # Switch plate: flat. Two hole sizes to find the one the switch clips into snugly.
 plate = parts["plate"]
@@ -119,5 +132,11 @@ for i, h in enumerate((13.9, 14.0, 14.1, 14.2)):
     x = -28.5 + i * 19
     ptest = ptest - (Pos(x, 0, 0) * Box(h, h, 5))
 save("T3_plate_hole_test", ptest)
+
+# Snap test: a 16 mm slice of both halves around one detent (z = 40).
+# Press them together: it should click and hold.
+sl = Pos(0, 0, 32) * Box(100, 100, 16, align=(Align.CENTER, Align.CENTER, Align.MIN))
+save("T4_snap_test_front", parts["front"] & sl)
+save("T4_snap_test_back", Pos(0, 0, 0) * (parts["back"] & sl))
 
 print("done ->", OUT)

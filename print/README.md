@@ -1,58 +1,74 @@
-# Test print: PTT mic stick (v21)
+# Test print: PTT mic stick (v22)
 
 Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the files with `python3 cad/export_print.py`.
 
 ![print set](print_set.png)
 
-## 1. Test pieces first (about 30 min)
+## 1. Test pieces first (about 40 min)
 
 | File | Check | Report back |
 |---|---|---|
 | `T1_top_end_test.stl` | Top end only: slits, chamfer, mic pocket | Are the slits clean? Does the mic board drop into the pocket? |
 | `T2_stem_socket_test.stl` | Four cross sockets for the switch stem, numbered 1–4 (4.05 to 4.35 mm) | Which number grips the stem firmly without cracking? |
 | `T3_plate_hole_test.stl` | Plate holes: 13.9 / 14.0 / 14.1 / 14.2 mm | Which hole does the switch click into and stay in? |
+| `T4_snap_test_front.stl` + `T4_snap_test_back.stl` | A 16 mm slice of both halves around one snap point, printed standing | Do they press together with a click? Too hard, too loose, or does something crack? |
 
 ## 2. Full set
 
+### Shell: pick one option
+
+| Option | File(s) | Finish | Reliability |
+|---|---|---|---|
+| **A, recommended** | `1_halves_upright_paired.stl` | Best: clean rings around the tube, crisp slits and chamfers | Both halves stand facing each other, joined by 8 small ties, so they print like one 24 × 26 mm tube |
+| B, fallback | `1b_front_half_flat.stl`, `1b_back_half_flat.stl`, and `1b_tongue_strip_x2.stl` printed twice | Visible steps on the round outside | Rock solid; no supports |
+
+- **Option A:** after printing, snap the 8 ties with flush cutters. They sit on internal parts, so the nubs end up hidden inside.
+- **Option B:** a tongue can't print on the bed face, so both halves get grooves. Glue the two strips into the back half's grooves with a drop of CA glue, and they become the tongue.
+
+### Other parts
+
 | File | Qty | Notes |
 |---|---|---|
-| `1_front_half.stl` | 1 | Lies flat on its split face, outside up. No supports. |
-| `2_back_half.stl` | 1 | Same |
-| `3a_switch_plate_14.0.stl` | 1 | Use whichever hole size won on T3 |
-| `3b_switch_plate_14.1.stl` | 1 | |
-| `4a_key_FDM_flat-top.stl` | 1 | Top face on the bed; the flat top replaces the dish for FDM |
+| `3a_switch_plate_14.0.stl` / `3b_switch_plate_14.1.stl` | 1 | Use whichever hole size won on T3 |
+| `4a_key_FDM_flat-top.stl` | 1 | Top face on the bed |
 | `4b_key_RESIN_dished.stl` | 1 | Only for a resin printer or a printing service |
-| `5_cable_boot_TPU-or-PLA.stl` | 1 | TPU ideally; PLA is fine for a test fit |
+| `5_cable_boot_TPU-or-PLA.stl` | 1 | |
 
-**Why the halves now lie flat:** v20 printed them standing up, and on the A1 mini (a bed-slinger) the tall, narrow halves broke loose. v21 lays them flat on their split face. The inside ceiling of each half is now a pointed arch: 45° sides and a 10 mm flat top that bridges cleanly. So nothing needs support, and each half sits on about 700 mm² of bed instead of 160.
+### How the halves close
+
+- **Tongue and groove:** a 0.8 mm tongue on the back half runs into a 1.0 mm groove in the front half, along both long edges.
+- **Snap:** four 0.3 mm bumps on the tongue click into dimples in the groove.
+- **Screws:** the two M2 screws are now optional extra clamping.
+- **Opening it:** slide a thin blade into the seam at the bottom end.
 
 ## Bambu Studio, A1 mini, PLA
 
-| Setting | Value |
-|---|---|
-| Filament | Bambu PLA Basic (or your PLA), default temperatures |
-| Process | 0.12 mm Fine for the halves and the key; 0.20 mm Standard is fine for the test pieces and the plate |
-| Wall loops | 4 |
-| Top and bottom shell layers | 5 |
-| Sparse infill | 15% gyroid |
-| Support | **Off** for everything |
-| Brim | None needed; auto is fine |
-| Seam | Aligned or back; it lands on the split face or the ends |
-| Plate | Textured PEI |
-| Placement | Halves anywhere, lengthwise along X or Y. Each is only 12 mm tall. |
+| Setting | Option A (paired, upright) | Option B and small parts |
+|---|---|---|
+| Process | 0.12 mm Fine | 0.12 mm Fine (0.08 mm for the key) |
+| Wall loops | 4 | 4 |
+| Sparse infill | 15% gyroid | 15% gyroid |
+| Support | **Off** | **Off** |
+| Brim | **Outer brim only, 8 mm** | None |
+| Placement | The pair's 26 mm side running front to back (along Y) | Anywhere |
+| Speed | Silent mode (50%) on the printer for this job | Normal |
+| Plate | Textured PEI, a thin layer of glue stick under the brim | Textured PEI |
 
-**Key:** 0.08 mm Extra Fine gives a better fit for the cross socket.
+**Supports for option A:** nothing in it needs them.
+- **Inside:** only short bridges across the arch top and over the holes.
+- **Outside:** the overhangs are 45° chamfers, and the slits are vertical holes.
+- **Ties:** they print as 2.3 mm bridges.
 
 **PLA notes:**
-- **Heat-set inserts:** press them in at about 180–190 °C.
-- **Heat:** PLA softens around 55 °C, so don't leave the stick in a hot car.
-- **Brittleness:** a tight switch hole may crack instead of flexing, so print T3 first.
+- **Heat-set inserts:** press them in at about 180–190 °C, if you use the screws.
+- **Heat:** PLA softens around 55 °C.
+- **Brittleness:** print T3 and T4 first, since PLA can crack instead of flexing.
 
 ## Hardware for the full assembly
 
 | Part | Qty |
 |---|---|
-| M2 heat-set inserts, about 3.2 mm across × 4 mm long | 2 |
+| M2 heat-set inserts, about 3.2 mm across × 4 mm long (optional now that the halves snap) | 2 |
 | M2 × 16 mm screws (button or pan head, 4 mm head) | 2 |
 | 3 mm diffused LED, ideally white or purple, with a resistor (about 220 Ω at 3.3 V) | 1 |
 | Thin silicone wire, 28–30 AWG | About 7 short lengths |
@@ -64,7 +80,7 @@ Press the inserts with a soldering iron (180–190 °C for PLA, about 220 °C fo
 
 - **Key underside:** the stem socket and the clearance over the switch housing are first guesses. T2 tells us the socket size. Measuring a real switch (stem height above the housing, housing top size, housing height above the plate) lets me fix the rest.
 - **Plug housing:** the cable stop block assumes a 12 × 6.5 × 18 mm plug housing. Measure your cable's and tell me.
-- **Seam:** the halves have no locating pins yet. Hold them aligned when you screw them together.
+- **Snap force:** the tongue, groove and snap bumps are first guesses. T4 tells us whether to loosen or tighten them.
 - **Firmware:** the LED behind the window needs its own pin in the firmware, a small change once you've wired it.
 
 See `cad/DFM.md` for the full printability review.

@@ -20,22 +20,27 @@ This review is of the v20 CAD in `cad/build_models.py`. Overhangs and part overl
 
 | Part | Material | Orientation | Supports |
 |---|---|---|---|
-| Front and back halves | PLA or PETG, 0.12 mm layers | Flat on the split face, outside up | None |
+| Shell, option A | PLA or PETG, 0.12 mm layers | Both halves upright, facing each other 2.3 mm apart, joined by 8 break-off ties | None |
+| Shell, option B | PLA or PETG | Each half flat on its split face, plus two loose tongue strips | None |
 | Switch plate | PLA or PETG | Flat | None |
 | Cable boot | TPU 95A, or PLA for a test | Wide end down | None |
 | Key | Resin recommended; FDM at 0.08 mm works for tests | Top face down | None |
 
-**History of the orientation:**
-- **v20, upright:** each half stood on its bottom end. The test print on a Bambu A1 mini failed: the bed moves along Y, and the 118 mm tall, 24 × 12 mm parts broke loose, tree supports and all.
-- **v21, flat:** a round inner ceiling printed flat would need support all along its length. So the interior of each half is now a **pointed arch**: round up to 45°, straight 45° lines above, and a 10 mm flat top. The outside stays round, and the wall stays at least 2 mm everywhere. The arch costs a little room at the very top of each half. Nothing sits there, and the collision check still passes.
+**How the orientation evolved:**
+- **v20:** single halves stood upright. On a Bambu A1 mini, which moves its bed along Y, the 24 × 12 mm footprints broke loose.
+- **v21:** halves printed flat, with a pointed-arch interior: round up to 45°, then straight 45° lines with a 10 mm flat top, so no supports are needed. That was stable, but the round outside shows layer steps at the crown.
+- **v22:** both halves upright together. Eight 0.8 × 1 mm ties join them across the gap: 2 on the screw bosses (beside the holes), 2 on the cable block and 4 on the seam bead. Together they stand like a full 24 × 26 mm tube and get the best surface finish.
 
-**Remaining overhang per half:** about 80 mm². That's a 5 mm-long round ceiling over the mic pocket, plus the 4 mm cable hole. The rest is about 0.8–1.1 cm² of short flat bridges, about 10 mm wide across the arch top.
+The flat option stays as a fallback. The arch interior suits both.
 
-**Changes so features start from the bed:**
-- **Board rails:** a foot now reaches down to the split face, outside the board's edge.
-- **Board end stop:** now a block standing on the split face.
+## Seam: tongue, groove and snap (v22)
 
-**Grille:** the slits now sit in a vertical end wall. Because they're angled at 45°, their top edges are 45° overhangs and print without support.
+- **Bead:** a 0.8 mm bead along the inside of the seam, running from 4 mm to 106 mm, thickens the wall enough for a groove.
+- **Tongue:** on the back half, 0.8 mm wide, reaching 1.2 mm past the seam.
+- **Groove:** in the front half, 1.0 mm wide and 1.5 mm deep. That leaves walls of 0.8 mm outside and 1.0 mm inside.
+- **Snap bumps:** four of them, at 15, 40, 70 and 95 mm. Each is a 0.4 mm radius bump on the tongue's outer face, overlapping the groove wall by 0.3 mm on the way in, then dropping into a 0.45 mm radius dimple. Closed, the halves don't overlap at all (checked by script).
+- **Board position:** the controller board moved 1.3 mm toward the front. The front half's board clips then end before the seam instead of crossing it, which would have left loose slivers in the print.
+- **Flat option:** both halves get grooves, and two loose 0.8 × 2.6 mm strips act as the tongue.
 
 ## Checks
 
