@@ -96,7 +96,7 @@ def keycap(plane, units=1.5, height=KEYCAP_H):
 
 
 def key_well(shell, plane, well_w, well_l, depth_out, plate_t=1.5, round_well=False, corner_r=0.0,
-             plate_min=18.0):
+             plate_min=18.0, with_plate=True):
     """Cut a flat-floored well for the keycap and add a 1.5 mm switch plate
     with the standard 14 x 14 mm MX cutout. `plane`: origin on the well floor,
     z_dir pointing out of the device, x_dir along the key's long axis."""
@@ -110,6 +110,8 @@ def key_well(shell, plane, well_w, well_l, depth_out, plate_t=1.5, round_well=Fa
         well = plane.location * Pos(0, 0, depth_out / 2) * well_box
         plate = plane.location * Pos(0, 0, -plate_t / 2) * Box(max(well_l, plate_min), max(well_w, plate_min), plate_t)
     hole = plane.location * Box(14.0, 14.0, 10)
+    if not with_plate:
+        return shell - well
     return (shell - well) + (plate - hole)
 
 
@@ -241,7 +243,41 @@ def low_keycap(R, plate_y, z, proud, size=17.4, top=14.4, corner=2.6, skirt=SKIR
     return cap
 
 
-def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0)):
+# ---------------------------------------------------------------------------
+# Electronics (dimensions from manufacturer data where available, see cad/DFM.md)
+# ---------------------------------------------------------------------------
+XIAO_L, XIAO_W, XIAO_T = 21.0, 17.8, 1.0      # Seeed wiki: 21 x 17.8 mm; PCB thickness assumed 1.0
+MIC_L, MIC_W, MIC_T = 16.5, 12.7, 1.6         # Adafruit fab print: 0.65 x 0.50 in; 1.6 mm PCB
+PLUG_W, PLUG_T, PLUG_L = 12.0, 6.5, 18.0      # typical USB-C overmold, to be measured on the real cable
+CABLE_D = 3.3                                 # Goobay Supersoft, ~3.3 mm
+
+
+def xiao_board(z0, y_back):
+    """XIAO RP2350 placeholder lying in the XZ plane, components toward -Y,
+    USB-C receptacle at the low-Z end. y_back: Y of the PCB's back face."""
+    pcb = Pos(0, y_back - XIAO_T / 2, z0 + XIAO_L / 2) * fillet(Box(XIAO_W, XIAO_T, XIAO_L).edges().filter_by(Axis.Y), radius=1.5)
+    usb = Pos(0, y_back - XIAO_T - 1.6, z0 + 3.6 - 1.0) * Box(8.9, 3.2, 7.3)
+    mcu = Pos(0, y_back - XIAO_T - 0.45, z0 + 13.0) * Box(7.0, 0.9, 7.0)
+    return pcb + usb + mcu
+
+
+def mic_board(z_top):
+    """ICS-43434 breakout placeholder: lies across the tube just under the
+    grille, bottom side (with the sound port) facing up toward the grille."""
+    pcb = Pos(0, 0, z_top - MIC_T / 2) * fillet(Box(MIC_L, MIC_W, MIC_T).edges().filter_by(Axis.Z), radius=1.27)
+    pcb = pcb - (Pos(0, 0, z_top) * Cylinder(0.5, 4))                    # sound port through the PCB
+    chip = Pos(0, 0, z_top - MIC_T - 0.5) * Box(3.5, 2.65, 1.0)
+    return pcb + chip
+
+
+def usb_plug(z_top, y_c):
+    """Captive USB-C plug: metal tongue into the receptacle plus overmold below."""
+    tongue = Pos(0, y_c, z_top + 3.3) * Box(8.3, 2.5, 6.6)
+    over = Pos(0, y_c, z_top - PLUG_L / 2) * fillet(Box(PLUG_W, PLUG_T, PLUG_L).edges().filter_by(Axis.Z), radius=2.0)
+    return tongue + over
+
+
+def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0), internals=True):
     """key_size: (length along the tube, width across it) of the custom key."""
     L, D = STICK_L, STICK_D
     R = D / 2
@@ -251,7 +287,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
 
     body = prism(R, L)
     try:
-        body = fillet(body.edges().group_by(Axis.Z)[0], radius=2.0)
+        body = chamfer_fn(body.edges().group_by(Axis.Z)[0], length=1.5)
     except Exception:
         pass
     try:
@@ -291,7 +327,8 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     elif key == "custom":
         kl, kw = key_size
         corner = min(2.6, kw / 2 - 1.0)
-        shell = key_well(shell, kplane, well_w=kw + 1.2, well_l=kl + 1.2, depth_out=14, corner_r=corner + 0.6)
+        shell = key_well(shell, kplane, well_w=kw + 1.2, well_l=kl + 1.2, depth_out=14, corner_r=corner + 0.6,
+                         with_plate=not internals)
         cap = low_keycap(R, floor, btn_z, proud, length=kl, width=kw, corner=corner,
                          top=17.4 - 2.4)
     elif key == "square":
@@ -311,17 +348,84 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     # Captive cable: round exit and strain-relief boot in the bottom end
     shell, boot = cable_exit(shell)
 
-    # Screws on the back
-    screws = []
-    for z in (14.0, 50.0):
-        shell = shell - (Pos(0, R, z) * Rot(90, 0, 0) * Cylinder(2.3, 1.2))
-        screws.append(Pos(0, R - 1.0, z) * Rot(-90, 0, 0) * screw_head(d=4.0))
+    extra = {}
+    if internals:
+        ri = R - WALL                                   # inner radius, 10 mm
+        disk = lambda z0, h, r=ri: Pos(0, 0, z0) * Cylinder(r, h, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+        # Bottom: cable passes a rib that also stops the plug overmold, so a
+        # pull on the cable loads the housing, not the board's USB socket.
+        # Solid from the bottom wall up, so it needs no support when printed standing.
+        rib_top = 7.9
+        shell = shell + (disk(WALL - 0.1, rib_top - WALL + 0.1) - (Pos(0, 0, 0) * Cylinder(CABLE_D / 2 + 0.3, 20, align=(Align.CENTER, Align.CENTER, Align.MIN))))
+
+        # Board: XIAO lying flat, back face on two rails in the back half,
+        # USB-C facing down into the captive plug.
+        xiao_z0, xiao_yb = 6.0 + PLUG_L + 3.0, 2.0
+        y_usb = xiao_yb - XIAO_T - 1.6
+        plug = usb_plug(xiao_z0 + 3.6 - 1.0 - 7.3 / 2, y_usb)       # tongue fully in the receptacle
+        board = xiao_board(xiao_z0, xiao_yb)
+        for sx in (-1, 1):
+            rail = Pos(sx * 7.6, xiao_yb + 3.0, xiao_z0 + XIAO_L / 2) * Box(2.4, 6.0, XIAO_L - 2.0)
+            shell = shell + (rail & disk(0, L))
+            clip = Pos(sx * 8.3, xiao_yb - XIAO_T - 3.0, xiao_z0 + XIAO_L / 2) * Box(1.4, 6.0, 6.0)
+            shell = shell + (clip & disk(0, L))
+        shell = shell + (Pos(0, xiao_yb + 2.0, xiao_z0 + XIAO_L + 1.4) * Rot(45, 0, 0) * Box(14.0, 2.8, 2.8) & disk(0, L))   # end stop, diamond section
+
+        # Switch plate: separate printed part. The switch clicks into it first,
+        # then it drops into the front half on four ribs and is held by posts
+        # from the back half when the shell closes.
+        plate_t = 1.5
+        plate = (kplane.location * Pos(0, 0, -plate_t / 2) * Box(18.0, 18.0, plate_t)) & disk(0, L, ri - 0.2)
+        plate = plate - (kplane.location * Box(14.0, 14.0, 10))
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                pz = btn_z + sz * 7.8
+                rib = Pos(sx * 8.7, -floor - 2.0, pz) * Box(1.4, 4.0, 1.6)            # in front of the plate
+                post = Pos(sx * 8.2, -floor + plate_t + 5.0, pz) * Rot(0, 45, 0) * Box(1.6, 10.0, 1.6)  # diamond section: self-supporting
+                shell = shell + (rib & disk(0, L)) + (post & disk(0, L))
+
+        # LED: a 3 mm diffused LED behind the window (the XIAO's own LED is
+        # down by the cable, under the fingers), on two wires to a GPIO.
+        led_body = Pos(0, -surf + 5.4, led_z) * Rot(90, 0, 0) * Cylinder(1.5, 4.5)
+
+        # Mic: breakout lies across the tube under the grille, sound port up,
+        # on a 1.5 mm open-cell foam disc that seals it to the slits. The wall
+        # is thinned to 1.6 mm here because the board's diagonal is 19.8 mm.
+        foam_t = 1.5
+        mic_top = L - WALL - foam_t
+        shell = shell - disk(mic_top - MIC_T - 2.0, MIC_T + 2.0 + 0.01, ri + 0.4)
+        z_sh = mic_top - MIC_T - 1.6
+        shelf = disk(z_sh, 1.6, ri + 0.4) - (Pos(0, 0, z_sh - 0.01) * Cone(ri + 0.41, ri - 1.0, 1.42, align=(Align.CENTER, Align.CENTER, Align.MIN))) \
+            - disk(z_sh + 1.4, 0.3, ri - 1.0)   # 45-degree underside: self-supporting
+        shell = shell + shelf
+        mic = mic_board(mic_top)
+        foam = disk(mic_top, foam_t, ri - 0.6)
+
+        extra = {"xiao": board, "mic": mic, "plug": plug, "plate": plate, "ledbody": led_body, "foam": foam}
+
+    # Screws on the back into heat-set inserts in bosses on the front half,
+    # placed between the parts: under the switch and between key and mic.
+    screws, inserts = [], []
+    for z in (52.0, 104.0):
+        rb = 3.0
+        tear = lambda y: (Pos(0, y, z) * Rot(90, 0, 0) * Cylinder(rb, R)) + (Pos(0, y, z) * Rot(0, 45, 0) * Box(rb * 1.414, R, rb * 1.414))
+        boss_f = tear(-R / 2 - 0.1)
+        boss_b = tear(R / 2 + 0.1)
+        shell = shell + ((boss_f + boss_b) & (Pos(0, 0, 0) * Cylinder(R - 0.5, 2 * L)))
+        shell = shell - (Pos(0, -2.0, z) * Rot(90, 0, 0) * Cylinder(1.6, 4.0))      # M2 insert, 3.2 mm hole
+        shell = shell - (Pos(0, R / 2, z) * Rot(90, 0, 0) * Cylinder(1.1, R))       # screw clearance
+        shell = shell - (Pos(0, R - 0.4, z) * Rot(90, 0, 0) * Cylinder(2.3, 2.0))   # head counterbore
+        screws.append(Pos(0, R - 1.15, z) * Rot(-90, 0, 0) * screw_head(d=4.0))
+        inserts.append(Pos(0, -2.0, z) * Rot(90, 0, 0) * (Cylinder(1.6, 4.0) - Cylinder(0.9, 5.0)))
 
     front, back = split_front_back(shell, y_split=0.0)
     parts = {"front": front, "back": back, "button": cap, "switch": switch,
-             "led": led_pipe, "boot": boot}
+             "led": led_pipe, "boot": boot, **extra}
     for k, sc in enumerate(screws):
         parts[f"screw{k}"] = sc
+    for k, ins in enumerate(inserts):
+        parts[f"insert{k}"] = ins
     return parts
 
 

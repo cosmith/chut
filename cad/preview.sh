@@ -11,7 +11,7 @@ python3 - "$label" <<'PY'
 import glob, re, sys
 from pathlib import Path
 from PIL import Image
-order = ["stick_hero", "stick_views", "stick_grille"]
+order = ["open", "exploded", "stick_hero"]
 ims = [Image.open(f"cad/renders/{n}_preview.png") for n in order if Path(f"cad/renders/{n}_preview.png").exists()]
 w, h = ims[0].size
 sheet = Image.new("RGB", (w * 3, h * ((len(ims) + 2) // 3)), (255, 255, 255))

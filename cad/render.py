@@ -118,8 +118,12 @@ FACE_NEG_Y = Matrix.Rotation(math.radians(90), 4, "X")                   # text 
 FACE_NEG_Y_VERT = FACE_NEG_Y @ Matrix.Rotation(math.radians(90), 4, "Z")  # text facing -Y, reading up +Z
 
 
-def device(name, colorway, loc, rot_z_deg, standing=False):
-    """Import one device under an empty: lying on its back, front face up."""
+def device(name, colorway, loc, rot_z_deg, standing=False, hide=(), offsets=None, back_up=False, lift=0.0,
+           labels=True):
+    """Import one device under an empty: lying on its back, front face up.
+    hide: part names to skip; offsets: {part: (dx, dy, dz) mm} in model space
+    (for exploded views); back_up: lie on the front instead (open views)."""
+    offsets = offsets or {}
     cw = COLORWAYS[colorway]
     mats = dict(
         body=material(f"{name}_body", cw["body"], rough=0.52, bump=0.25),
@@ -130,6 +134,13 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
         switch=material(f"{name}_switch", (0.012, 0.012, 0.014), rough=0.45),
         screw=material(f"{name}_screw", (0.55, 0.55, 0.56), rough=0.3, metallic=1.0),
         led=material(f"{name}_led", (0.8, 0.75, 1.0), rough=0.3, emission=(0.55, 0.4, 1.0), strength=8.0),
+        xiao=material(f"{name}_xiao", (0.02, 0.025, 0.06), rough=0.35),
+        mic=material(f"{name}_mic", (0.015, 0.015, 0.015), rough=0.35),
+        plug=material(f"{name}_plug", (0.02, 0.02, 0.022), rough=0.5),
+        plate=material(f"{name}_plate", (0.30, 0.30, 0.32), rough=0.6),
+        ledbody=material(f"{name}_ledbody", (0.9, 0.88, 1.0), rough=0.2, emission=(0.55, 0.4, 1.0), strength=3.0),
+        foam=material(f"{name}_foam", (0.01, 0.01, 0.01), rough=1.0),
+        insert=material(f"{name}_insert", (0.8, 0.6, 0.25), rough=0.3, metallic=1.0),
         text=material(f"{name}_txt", cw["text"], rough=0.6),
         accent=material(f"{name}_acc", cw["accent"], rough=0.6),
     )
@@ -140,12 +151,17 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
 
     for stl in sorted(OUT.glob(f"{name}_*.stl")):
         part = stl.stem.split("_", 1)[1]
+        if part in hide:
+            continue
         ob = import_stl(stl)
-        key = "screw" if part.startswith("screw") else "button" if part.startswith("button") else {"front": "body"}.get(part, part)
+        key = ("screw" if part.startswith("screw") else "button" if part.startswith("button")
+               else "insert" if part.startswith("insert") else {"front": "body"}.get(part, part))
         ob.data.materials.append(mats[key])
+        if part in offsets:
+            ob.location = offsets[part]
         ob.parent = root
 
-    if is_stick:
+    if is_stick and labels and "front" not in hide:
         s = STICK
         yf = lambda x: -math.sqrt(s["R"] ** 2 - x * x) - 0.03   # on the curved front
         bh = {"stickk1": 20.0, "stickk2": 24.0, "stickk3": 28.0, "stickk4": 32.0}.get(name, 24.0)
@@ -157,7 +173,7 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
         # tick marks: a small Teenage-Engineering-ish detail
         for i in range(5):
             text(root, "—", 1.8, Vector((0, yf(1.0), 12.0 + i * 2.6)), mats["text"], FACE_NEG_Y)
-    else:
+    elif not is_stick:
         w = WALKIE
         y = -w["T"] / 2 - 0.02
         text(root, "ptt—1", 5.0, Vector((-w["W"] / 2 + 8.0, y, w["H"] - 13.0)), mats["text"], FACE_NEG_Y, align="LEFT")
@@ -168,7 +184,8 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
         text(root, "mic ↑", 2.2, Vector((0, y, w["H"] - 12.0)), mats["text"], FACE_NEG_Y)
 
     # Lie on the back with the front up (model -Y -> world +Z), then place
-    lie = Matrix.Rotation(math.radians(-90), 4, "X")
+    lie = Matrix.Rotation(math.radians(90 if back_up else -90), 4, "X")
+    loc = (loc[0], loc[1], loc[2] + lift)
     root.matrix_world = (Matrix.Translation(loc) @ Matrix.Rotation(math.radians(rot_z_deg), 4, "Z")
                          @ Matrix.Scale(0.001, 4) @ Matrix.Translation((0, 0, depth / 2)) @ lie)
     return root, mats
@@ -375,6 +392,32 @@ def shot_key_variants(colorway, out, overhead=True):
     render(out)
 
 
+def shot_open(colorway, out):
+    """Back half removed: the front half as a tray with everything inside,
+    and the back half beside it, inside up."""
+    reset()
+    studio()
+    device("stick", colorway, (-0.0635, 0.016, 0), 90, back_up=True, hide=("back",), lift=0.0045, labels=False)
+    device("stick", colorway, (0.0635, -0.022, 0), 90, hide=("front", "button", "switch", "led", "boot", "xiao", "mic",
+                                                         "plug", "plate", "ledbody", "foam", "insert0", "insert1"),
+           labels=False)
+    camera((0.0, -0.20, 0.27), (0.0, 0.0, 0.0), lens=55, fstop=11)
+    render(out)
+
+
+def shot_exploded(colorway, out):
+    """Exploded along the depth: back half, board and plug, plate and switch, front half, key."""
+    reset()
+    studio()
+    off = {"back": (0, 34, 0), "screw0": (0, 48, 0), "screw1": (0, 48, 0),
+           "xiao": (0, 20, 0), "plug": (0, 20, 0), "mic": (0, 20, 0), "foam": (0, 20, 0),
+           "plate": (0, 8, 0), "switch": (0, 8, 0), "ledbody": (0, 8, 0),
+           "button": (0, -14, 0), "boot": (0, 0, -14)}
+    device("stick", colorway, (-0.0635, 0.0, 0), 90, offsets=off, back_up=True, lift=0.006, labels=False)
+    camera((0.05, -0.27, 0.22), (0.0, 0.0, 0.022), lens=50, fstop=11)
+    render(out)
+
+
 def shot_walkie_grille(colorway, out):
     reset()
     studio()
@@ -385,9 +428,9 @@ def shot_walkie_grille(colorway, out):
 
 if __name__ == "__main__":
     shots = [
+        lambda: shot_open("main", "open"),
+        lambda: shot_exploded("main", "exploded"),
         lambda: shot_hero("stick", "main", "stick_hero"),
-        lambda: shot_stick_views("main", "stick_views"),
-        lambda: shot_grille_detail("main", "stick_grille"),
     ]
     only = [a for a in sys.argv if a.startswith("only=")]
     idx = [int(i) for i in only[0][5:].split(",")] if only else range(len(shots))
