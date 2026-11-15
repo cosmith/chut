@@ -24,7 +24,7 @@ This review is of the v20 CAD in `cad/build_models.py`. Overhangs and part overl
 | Shell, option B | PLA or PETG | Each half flat on its split face, plus two loose tongue strips | None |
 | Switch plate | PLA or PETG | Flat | None |
 | Cable boot | TPU 95A, or PLA for a test | Wide end down | None |
-| Key | PLA or PETG at 0.08 mm | Top face down, socket up (the cross prints as a vertical hole, its most accurate orientation) | None |
+| Key | PLA or PETG at 0.08 mm | Top up, on its skirt rim. The dished top is the last layers, and the cross socket is still a vertical hole. | Inside only: under the socket and the inner ceiling (about 1.9 cm²) |
 
 **How the orientation evolved:**
 - **v20:** single halves stood upright. On a Bambu A1 mini, which moves its bed along Y, the 24 × 12 mm footprints broke loose.

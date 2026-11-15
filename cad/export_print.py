@@ -120,8 +120,11 @@ plate_141 = plate_flat - (Pos(_c.X, _c.Y, _c.Z) * Box(14.1, 14.1, 10))
 save("3b_switch_plate_14.1", plate_141)
 
 # Key: top face down. FDM version has a flat top; resin version keeps the dish.
-key_fdm = hollow_key(parts["button"], floor, btn_z, kl, kw, dished=False)
-save("4_key", Rot(90, 0, 0) * key_fdm)                   # top face on the bed, socket up
+# Key: printed top up, standing on its skirt rim, so the dished top is the
+# last (best-looking) surface. Only the stem socket under the top needs a
+# little support, inside the key.
+key = hollow_key(parts["button"], floor, btn_z, kl, kw, dished=True)
+save("4_key", Rot(-90, 0, 0) * key)                      # top (-Y) faces up
 
 # Cable boot: wide end down
 save("5_cable_boot_TPU-or-PLA", Rot(180, 0, 0) * parts["boot"])
