@@ -17,7 +17,7 @@ RENDERS.mkdir(exist_ok=True)
 PREVIEW = "preview" in sys.argv
 
 # Model dimensions (mm), matching build_models.py
-STICK = dict(L=118.0, R=12.0, back=10.6, btn_z=78.0, btn_h=28.0)
+STICK = dict(L=118.0, R=12.0, back=12.0, btn_z=76.0, btn_h=28.0)
 WALKIE = dict(H=104.0, W=60.0, T=22.0)
 
 PURPLE = (0.20, 0.09, 0.95)
@@ -126,6 +126,7 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
         back=material(f"{name}_back", cw["back"], rough=0.55, bump=0.25),
         button=material(f"{name}_btn", cw["button"], rough=0.42, bump=0.1),
         boot=material(f"{name}_boot", cw["cable"], rough=0.55),
+        grille=material(f"{name}_grille", (0.10, 0.10, 0.11), rough=0.32, metallic=0.85),
         screw=material(f"{name}_screw", (0.55, 0.55, 0.56), rough=0.3, metallic=1.0),
         led=material(f"{name}_led", (0.8, 0.75, 1.0), rough=0.3, emission=(0.55, 0.4, 1.0), strength=8.0),
         text=material(f"{name}_txt", cw["text"], rough=0.6),
@@ -149,7 +150,7 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
         text(root, "live", 1.9, Vector((2.0, yf(3.5), led_z)), mats["text"], FACE_NEG_Y, align="LEFT")
         text(root, "ptt—1", 3.2, Vector((0, yf(1.6), 32.0)), mats["text"], FACE_NEG_Y_VERT)
         text(root, "talk", 1.9, Vector((0, yf(2.5), s["btn_z"] + s["btn_h"] / 2 + 3.0)), mats["accent"], FACE_NEG_Y)
-        text(root, "mic ↑", 1.9, Vector((0, yf(2.0), 108.0)), mats["text"], FACE_NEG_Y)
+        text(root, "mic ↑", 1.9, Vector((0, yf(2.0), 99.0)), mats["text"], FACE_NEG_Y)
         # tick marks: a small Teenage-Engineering-ish detail
         for i in range(5):
             text(root, "—", 1.8, Vector((0, yf(1.0), 12.0 + i * 2.6)), mats["text"], FACE_NEG_Y)
@@ -159,13 +160,9 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
         text(root, "ptt—1", 5.0, Vector((-w["W"] / 2 + 8.0, y, w["H"] - 13.0)), mats["text"], FACE_NEG_Y, align="LEFT")
         text(root, "live", 2.2, Vector((w["W"] / 2 - 13.0, y, w["H"] - 12.0)), mats["text"], FACE_NEG_Y, align="RIGHT")
         text(root, "◀ talk", 2.4, Vector((-w["W"] / 2 + 8.0, y, w["H"] - 34.0)), mats["accent"], FACE_NEG_Y, align="LEFT")
-        text(root, "mic", 2.2, Vector((0, y, w["H"] - 5.5)), mats["text"], FACE_NEG_Y)
         text(root, "push · hold · talk · release", 2.0, Vector((0, y, 14.0)), mats["text"], FACE_NEG_Y)
         text(root, "48 khz · usb", 2.0, Vector((0, y, 7.0)), mats["text"], FACE_NEG_Y)
-        # dot field: a quiet graphic block in the middle of the face
-        for i in range(-5, 6):
-            for j in range(-3, 4):
-                text(root, "·", 3.0, Vector((i * 4.0, y, 52.0 + j * 4.0)), mats["text"], FACE_NEG_Y)
+        text(root, "mic ↑", 2.2, Vector((0, y, w["H"] - 12.0)), mats["text"], FACE_NEG_Y)
 
     # Lie on the back with the front up (model -Y -> world +Z), then place
     lie = Matrix.Rotation(math.radians(-90), 4, "X")
@@ -305,6 +302,14 @@ def shot_grille_detail(colorway, out):
     render(out)
 
 
+def shot_walkie_grille(colorway, out):
+    reset()
+    studio()
+    device("walkie", colorway, (0, 0, 0), -35)
+    camera((0.15, 0.16, 0.07), (0.058, 0.085, 0.012), lens=100, fstop=16.0)
+    render(out)
+
+
 if __name__ == "__main__":
     shots = [
         lambda: shot_hero("stick", "main", "stick_hero"),
@@ -312,6 +317,7 @@ if __name__ == "__main__":
         lambda: shot_pair("main", "pair"),
         lambda: shot_pair("main", "pair_top", top_down=True),
         lambda: shot_grille_detail("main", "stick_grille"),
+        lambda: shot_walkie_grille("main", "walkie_grille"),
     ]
     only = [a for a in sys.argv if a.startswith("only=")]
     idx = [int(i) for i in only[0][5:].split(",")] if only else range(len(shots))

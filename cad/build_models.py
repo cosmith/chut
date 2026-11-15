@@ -130,47 +130,43 @@ def save(name, parts):
 
 
 # ---------------------------------------------------------------------------
-# Stick: round tube, 24 mm across, 118 mm long, one low-profile keycap on the
-# front. The grille is in the centre of the flat top end, so the mic works
-# whichever way the stick is held: thumb on the key, or flipped round for the
-# index finger. A slight flat on the back stops it rolling on the desk.
-# 24 mm is the narrowest round tube that fits a full-size MX switch.
+# Stick: fully round tube, 24 mm across, 118 mm long, topped with a
+# perforated half-ball grille. One low-profile keycap on the front. Round all
+# the way so it works in any direction: thumb on the key, or turned round for
+# the index finger. 24 mm is the narrowest round tube that fits a full-size
+# MX switch.
 # ---------------------------------------------------------------------------
 STICK_D = 24.0
 STICK_L = 118.0
-STICK_FLAT = 1.4
 
 
 def build_stick():
     L, D = STICK_L, STICK_D
     R = D / 2
+    Lt = L - R                       # tube length; the half ball sits on top
 
     def tube(radius, length, z0=0.0):
         return Pos(0, 0, z0) * Cylinder(radius, length, align=(Align.CENTER, Align.CENTER, Align.MIN))
 
-    flat_cut = Box(200, 200, 400, align=(Align.CENTER, Align.MIN, Align.CENTER)).moved(Location((0, R - STICK_FLAT, 0)))
+    body = tube(R, Lt)
+    try:
+        body = fillet(body.edges().group_by(Axis.Z)[0], radius=2.0)
+    except Exception:
+        pass
+    shell = body - tube(R - WALL, Lt - WALL + 1.0, WALL)   # open at the top, under the grille
 
-    body = tube(R, L) - flat_cut
-    for grp in (-1, 0):
-        try:
-            body = fillet(body.edges().group_by(Axis.Z)[grp], radius=2.0)
-        except Exception:
-            pass
-    inner = tube(R - WALL, L - 2 * WALL, WALL) - flat_cut.moved(Location((0, -WALL, 0)))
-    shell = body - inner
-
-    # Grille: centre hole plus two rings on the flat top end
-    holes = [(0.0, 0.0)]
-    for ring_r, n in ((3.3, 6), (6.6, 12)):
+    # Half-ball grille: 1.2 mm dome with holes drilled along the radius
+    upper = Box(100, 100, 100, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((0, 0, Lt)))
+    dome = ((Pos(0, 0, Lt) * Sphere(R)) - (Pos(0, 0, Lt) * Sphere(R - 1.2))) & upper
+    for theta, n in ((0, 1), (20, 6), (40, 12), (60, 16), (78, 20)):
         for k in range(n):
-            a = 2 * math.pi * k / n + (math.pi / n if n == 12 else 0.0)
-            holes.append((ring_r * math.cos(a), ring_r * math.sin(a)))
-    for x, y in holes:
-        shell = shell - (Pos(x, y, L) * Cylinder(0.7, 8))
+            phi = 360.0 * k / n + (180.0 / n if (n // 6) % 2 == 0 else 0.0)
+            hole = Pos(0, 0, Lt) * Rot(0, 0, phi) * Rot(0, theta, 0) * Pos(0, 0, R) * Cylinder(0.65, 5)
+            dome = dome - hole
 
     # One keycap on the front (-Y). The plate sits 7 mm in from the axis, so the
     # low-profile cap rests flush with the tube and stands 5 mm proud.
-    btn_z, btn_h = L - 40.0, 28.0
+    btn_z, btn_h = Lt - 30.0, 28.0
     floor = 7.0
     kplane = Plane(origin=(0, -floor, btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
     shell = key_well(shell, kplane, well_w=19.4, well_l=29.6, depth_out=12)
@@ -184,15 +180,14 @@ def build_stick():
     # Captive cable: round exit and strain-relief boot in the bottom end
     shell, boot = cable_exit(shell)
 
-    # Screws on the back flat
+    # Screws on the back
     screws = []
-    yb = R - STICK_FLAT
-    for z in (14.0, L - 30.0):
-        shell = shell - (Pos(0, yb, z) * Rot(90, 0, 0) * Cylinder(2.3, 1.2))
-        screws.append(Pos(0, yb - 1.0, z) * Rot(-90, 0, 0) * screw_head(d=4.0))
+    for z in (14.0, Lt - 20.0):
+        shell = shell - (Pos(0, R, z) * Rot(90, 0, 0) * Cylinder(2.3, 1.2))
+        screws.append(Pos(0, R - 1.0, z) * Rot(-90, 0, 0) * screw_head(d=4.0))
 
     front, back = split_front_back(shell, y_split=0.0)
-    parts = {"front": front, "back": back, "button": cap, "led": led_pipe, "boot": boot}
+    parts = {"front": front, "back": back, "grille": dome, "button": cap, "led": led_pipe, "boot": boot}
     for k, sc in enumerate(screws):
         parts[f"screw{k}"] = sc
     return parts
