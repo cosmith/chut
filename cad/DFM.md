@@ -1,6 +1,6 @@
 # Can the stick be 3D printed?
 
-Mostly yes, on an ordinary FDM printer. Since v21 the two shell halves print **lying flat on their split face**, with no supports. One part and two fits need real measurements before printing. The cap (the custom keycap) is the hardest part: the safest route is to get it resin printed.
+Yes, on an ordinary FDM printer (tested setup: Bambu A1 mini, PLA). Everything prints without supports. The two shell halves print upright as one tied pair (option A, best finish), or flat (option B). The key prints top face down. Two fits need real measurements: the key's stem socket and its clearance over the switch, and the USB plug housing.
 
 This review is of the v20 CAD in `cad/build_models.py`. Overhangs and part overlaps were checked by script: `trimesh` measures each part in its print orientation, and a build123d check looks for overlaps between parts.
 
