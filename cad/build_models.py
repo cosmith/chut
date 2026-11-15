@@ -15,7 +15,7 @@ import math
 from pathlib import Path
 from build123d import (
     Align, Axis, Box, BuildPart, BuildSketch, Circle, Cone, Cylinder, Sphere, loft, Location, Mode, Plane,
-    Pos, Rectangle, RectangleRounded, Rot, SlotOverall, Vector, export_step,
+    Locations, BuildLine, Polyline, make_face, Pos, Rectangle, RectangleRounded, Rot, SlotOverall, Vector, export_step,
     export_stl, extrude, fillet, Compound, Part,
 )
 
@@ -46,7 +46,10 @@ def screw_head(d=4.2, h=1.0):
 
 
 KEYCAP_H = 5.0          # low-profile keycap height
-CAP_ABOVE_PLATE = 5.0   # an MX stem holds the cap's base about this far above the plate
+CAP_ABOVE_PLATE = 5.0   # cap top stands this far proud of the body (top = plate + 10)
+SKIRT_ABOVE_PLATE = 1.5 # skirt reaches down to here so the cap reads as seated; the plate
+                        # is narrowed to a frame under the skirt so the key keeps full travel
+CAP_TOTAL_H = 10.0 - SKIRT_ABOVE_PLATE
 
 
 def round_keycap(plane, diameter=18.0, height=KEYCAP_H):
@@ -71,7 +74,7 @@ def keycap(plane, units=1.5, height=KEYCAP_H):
     """Low-profile MX keycap (placeholder for a real one): base on `plane`,
     long axis along plane X, rising along plane Z, cylindrical dish on top."""
     bw, bd = 19.05 * units - 0.95, 18.1
-    tw, td = bw - 2.6, 16.0
+    tw, td = bw - 3.0, 15.6
     with BuildPart() as kp:
         with BuildSketch(plane):
             RectangleRounded(bw, bd, 1.2)
@@ -103,6 +106,21 @@ def key_well(shell, plane, well_w, well_l, depth_out, plate_t=1.5, round_well=Fa
     return (shell - well) + (plate - hole)
 
 
+def mx_switch(plane):
+    """Approximate MX switch body for visuals: bottom housing below the plate,
+    top housing above it, stem on top. Dimensions approximate."""
+    loc = plane.location
+    bottom = loc * Pos(0, 0, -2.5) * Box(14.0, 14.0, 5.0)
+    with BuildPart() as tp:
+        with BuildSketch(plane):
+            RectangleRounded(15.6, 15.6, 1.0)
+        with BuildSketch(plane.offset(5.0)):
+            RectangleRounded(11.0, 11.0, 1.5)
+        loft()
+    stem = loc * Pos(0, 0, 5.0 + 1.8) * Box(4.1, 1.3, 3.6) + loc * Pos(0, 0, 5.0 + 1.8) * Box(1.3, 4.1, 3.6)
+    return bottom + tp.part + stem
+
+
 def cable_exit(shell):
     """Round hole in the bottom end plus a tapered strain-relief boot."""
     shell = shell - (Pos(0, 0, -1) * Cylinder(2.3, WALL + 2,
@@ -130,8 +148,8 @@ def save(name, parts):
 
 
 # ---------------------------------------------------------------------------
-# Stick: fully round tube, 24 mm across, 118 mm long, topped with a
-# perforated half-ball grille. One low-profile keycap on the front. Round all
+# Stick: fully round tube, 24 mm across, 118 mm long, with a flat top end: a
+# small bezel around a recessed grille plate with slits. One low-profile keycap on the front. Round all
 # the way so it works in any direction: thumb on the key, or turned round for
 # the index finger. 24 mm is the narrowest round tube that fits a full-size
 # MX switch.
@@ -140,54 +158,95 @@ STICK_D = 24.0
 STICK_L = 118.0
 
 
-def build_stick():
+def section(profile, a):
+    """Stick cross-section in XY: a circle, or a squircle (superellipse, n=4)
+    with half-width a."""
+    if profile == "round":
+        with BuildSketch() as sk:
+            Circle(a)
+        return sk.sketch
+    pts = []
+    for k in range(160):
+        t = 2 * math.pi * k / 160
+        c, s_ = math.cos(t), math.sin(t)
+        pts.append((a * math.copysign(abs(c) ** 0.5, c), a * math.copysign(abs(s_) ** 0.5, s_)))
+    with BuildSketch() as sk:
+        with BuildLine():
+            Polyline(*pts, close=True)
+        make_face()
+    return sk.sketch
+
+
+def half_width(profile, a, y):
+    """Half-width of the section at height y."""
+    if abs(y) >= a:
+        return 0.0
+    if profile == "round":
+        return math.sqrt(a * a - y * y)
+    return a * (1 - (abs(y) / a) ** 4) ** 0.25
+
+
+def build_stick(profile="round", key="rect"):
     L, D = STICK_L, STICK_D
     R = D / 2
-    Lt = L - R                       # tube length; the half ball sits on top
 
-    def tube(radius, length, z0=0.0):
-        return Pos(0, 0, z0) * Cylinder(radius, length, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    def prism(a, length, z0=0.0):
+        return Pos(0, 0, z0) * extrude(section(profile, a), amount=length)
 
-    body = tube(R, Lt)
-    try:
-        body = fillet(body.edges().group_by(Axis.Z)[0], radius=2.0)
-    except Exception:
-        pass
-    shell = body - tube(R - WALL, Lt - WALL + 1.0, WALL)   # open at the top, under the grille
+    body = prism(R, L)
+    for grp, rad in ((-1, 0.8), (0, 2.0)):
+        try:
+            body = fillet(body.edges().group_by(Axis.Z)[grp], radius=rad)
+        except Exception:
+            pass
 
-    # Half-ball grille: 1.2 mm dome with holes drilled along the radius
-    upper = Box(100, 100, 100, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(Location((0, 0, Lt)))
-    dome = ((Pos(0, 0, Lt) * Sphere(R)) - (Pos(0, 0, Lt) * Sphere(R - 1.2))) & upper
-    for theta, n in ((0, 1), (20, 6), (40, 12), (60, 16), (78, 20)):
-        for k in range(n):
-            phi = 360.0 * k / n + (180.0 / n if (n // 6) % 2 == 0 else 0.0)
-            hole = Pos(0, 0, Lt) * Rot(0, 0, phi) * Rot(0, theta, 0) * Pos(0, 0, R) * Cylinder(0.65, 5)
-            dome = dome - hole
+    # Flat top: a 1.4 mm bezel around a recessed grille plate with slits
+    bezel = 1.4
+    shell = body - prism(R - bezel, 5.0, L - 1.2) - prism(R - WALL, L - WALL - 1.2, WALL)
+    plate_a = R - bezel - 0.1
+    dome = prism(plate_a, 0.6, L - 1.2)
+    for k in range(-3, 4):
+        y = k * 2.3
+        half = half_width(profile, plate_a - 1.3, y)
+        if half < 2.0:
+            continue
+        with BuildSketch(Plane.XY.offset(L - 2)) as sl:
+            with Locations((0, y)):
+                SlotOverall(2 * half, 1.0)
+        dome = dome - extrude(sl.sketch, amount=3)
 
-    # One keycap on the front (-Y). The plate sits 7 mm in from the axis, so the
-    # low-profile cap rests flush with the tube and stands 5 mm proud.
-    btn_z, btn_h = Lt - 30.0, 28.0
+    # One key on the front (-Y). The skirt reaches down into the well so the
+    # cap reads as seated; the top stands 5 mm proud of the body.
+    btn_z, btn_h = L - 42.0, 28.0 if key == "rect" else 18.0
     floor = 7.0
     kplane = Plane(origin=(0, -floor, btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
-    shell = key_well(shell, kplane, well_w=19.4, well_l=29.6, depth_out=12)
-    cap = keycap(Plane(origin=(0, -(floor + CAP_ABOVE_PLATE), btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0)))
+    cap_plane = Plane(origin=(0, -(floor + SKIRT_ABOVE_PLATE), btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
+    if key == "rect":
+        shell = key_well(shell, kplane, well_w=19.0, well_l=29.0, depth_out=12)
+        cap = keycap(cap_plane, height=CAP_TOTAL_H)
+    else:
+        shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12, round_well=True)
+        cap = round_keycap(cap_plane, height=CAP_TOTAL_H)
+    switch = mx_switch(kplane)
 
-    # LED window below the button
-    led_z = btn_z - btn_h / 2 - 8.0
-    shell = shell - (Pos(0, -R, led_z) * Rot(90, 0, 0) * Cylinder(1.3, 6))
-    led_pipe = Pos(0, -R + 1.5, led_z) * Rot(90, 0, 0) * Cylinder(1.25, 3.1)
+    # LED above the key, between the key and the grille, clear of the fingers
+    led_z = btn_z + btn_h / 2 + 9.0
+    surf = half_width(profile, R, 0.0)
+    shell = shell - (Pos(0, -surf, led_z) * Rot(90, 0, 0) * Cylinder(1.3, 6))
+    led_pipe = Pos(0, -surf + 1.5, led_z) * Rot(90, 0, 0) * Cylinder(1.25, 3.1)
 
     # Captive cable: round exit and strain-relief boot in the bottom end
     shell, boot = cable_exit(shell)
 
     # Screws on the back
     screws = []
-    for z in (14.0, Lt - 20.0):
+    for z in (14.0, 50.0):
         shell = shell - (Pos(0, R, z) * Rot(90, 0, 0) * Cylinder(2.3, 1.2))
         screws.append(Pos(0, R - 1.0, z) * Rot(-90, 0, 0) * screw_head(d=4.0))
 
     front, back = split_front_back(shell, y_split=0.0)
-    parts = {"front": front, "back": back, "grille": dome, "button": cap, "led": led_pipe, "boot": boot}
+    parts = {"front": front, "back": back, "grille": dome, "button": cap, "switch": switch,
+             "led": led_pipe, "boot": boot}
     for k, sc in enumerate(screws):
         parts[f"screw{k}"] = sc
     return parts
@@ -226,8 +285,10 @@ def build_walkie():
     btn_z = H - 34.0
     floor_x = -(W / 2 - CAP_ABOVE_PLATE)
     kplane = Plane(origin=(floor_x, 0, btn_z), x_dir=(0, 0, 1), z_dir=(-1, 0, 0))
-    shell = key_well(shell, kplane, well_w=19.4, well_l=19.4, depth_out=10, round_well=True)
-    cap = round_keycap(Plane(origin=(floor_x - CAP_ABOVE_PLATE, 0, btn_z), x_dir=(0, 0, 1), z_dir=(-1, 0, 0)))
+    shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=10, round_well=True)
+    cap = round_keycap(Plane(origin=(floor_x - SKIRT_ABOVE_PLATE, 0, btn_z), x_dir=(0, 0, 1), z_dir=(-1, 0, 0)),
+                       height=CAP_TOTAL_H)
+    switch = mx_switch(kplane)
 
     # LED window on the front face, top right
     led_pos = (W / 2 - 10.0, -T / 2, H - 12.0)
@@ -245,14 +306,20 @@ def build_walkie():
             screws.append(Pos(x, T / 2 - 1.0, z) * Rot(-90, 0, 0) * screw_head())
 
     front, back = split_front_back(shell, y_split=1.0)
-    parts = {"front": front, "back": back, "button": cap, "led": led_pipe, "boot": boot}
+    parts = {"front": front, "back": back, "button": cap, "switch": switch, "led": led_pipe, "boot": boot}
     for k, s in enumerate(screws):
         parts[f"screw{k}"] = s
     return parts
 
 
 if __name__ == "__main__":
-    for name, fn in (("stick", build_stick), ("walkie", build_walkie)):
+    variants = (
+        ("stick", build_stick),                                            # round tube, 1.5u key
+        ("stickrk", lambda: build_stick(key="round")),                     # round tube, round key
+        ("sticksq", lambda: build_stick(profile="squircle")),             # squircle tube, 1.5u key
+        ("walkie", build_walkie),
+    )
+    for name, fn in variants:
         parts = fn()
         save(name, parts)
         bb = Compound(children=list(parts.values())).bounding_box()
