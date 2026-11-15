@@ -222,20 +222,20 @@ def build_stick(profile="round", key="custom", chamfer=2.0):
     except Exception:
         pass
 
-    # Flat top: a 1 mm bezel inside the chamfer, around a recessed grille plate with slits
-    pocket_a = R - chamfer - 1.0
-    shell = body - prism(pocket_a, 5.0, L - 1.2) - prism(R - WALL, L - WALL - 1.2, WALL)
-    plate_a = pocket_a - 0.1
-    dome = prism(plate_a, 0.6, L - 1.2)
-    for k in range(-3, 4):
-        y = k * 2.3
-        half = half_width(profile, plate_a - 1.3, y)
-        if half < 2.0:
+    # Grille cut straight into the housing's top end: diagonal slits at 45 deg
+    shell = body - prism(R - WALL, L - 2 * WALL, WALL)
+    slit_r = R - chamfer - 1.2          # keep the slits on the flat, clear of the chamfer
+    for k in range(-4, 5):
+        v = k * 2.2
+        if abs(v) >= slit_r - 0.8:
             continue
-        with BuildSketch(Plane.XY.offset(L - 2)) as sl:
-            with Locations((0, y)):
-                SlotOverall(2 * half, 1.0)
-        dome = dome - extrude(sl.sketch, amount=3)
+        half = math.sqrt(slit_r ** 2 - v ** 2) - 0.5
+        if half < 1.5:
+            continue
+        with BuildSketch() as sl:
+            SlotOverall(2 * half, 1.0)
+        slot = Pos(0, 0, L - WALL - 1) * Rot(0, 0, 45) * Pos(0, v, 0) * extrude(sl.sketch, amount=WALL + 2)
+        shell = shell - slot
 
     # One key on the front (-Y). The skirt reaches down into the well so the
     # cap reads as seated; the top stands 5 mm proud of the body.
@@ -277,7 +277,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0):
         screws.append(Pos(0, R - 1.0, z) * Rot(-90, 0, 0) * screw_head(d=4.0))
 
     front, back = split_front_back(shell, y_split=0.0)
-    parts = {"front": front, "back": back, "grille": dome, "button": cap, "switch": switch,
+    parts = {"front": front, "back": back, "button": cap, "switch": switch,
              "led": led_pipe, "boot": boot}
     for k, sc in enumerate(screws):
         parts[f"screw{k}"] = sc
@@ -347,11 +347,8 @@ def build_walkie():
 if __name__ == "__main__":
     # The walkie-talkie and the other stick variants were dropped after v10;
     # see cad/renders/history/ and git history.
-    variants = (
-        ("stick", build_stick),                                  # current: 2 mm chamfer
-        ("stickc1", lambda: build_stick(chamfer=1.0)),
-        ("stickc3", lambda: build_stick(chamfer=3.0)),
-    )
+    # 2 mm chamfer chosen after comparing 1, 2 and 3 mm (v14).
+    variants = (("stick", build_stick),)
     for name, fn in variants:
         parts = fn()
         save(name, parts)

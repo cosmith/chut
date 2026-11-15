@@ -372,8 +372,6 @@ if __name__ == "__main__":
         lambda: shot_hero("stick", "main", "stick_hero"),
         lambda: shot_stick_views("main", "stick_views"),
         lambda: shot_grille_detail("main", "stick_grille"),
-        lambda: shot_chamfers("main", "chamfer_ends"),
-        lambda: shot_chamfers("main", "chamfer_top", overhead=True),
     ]
     only = [a for a in sys.argv if a.startswith("only=")]
     idx = [int(i) for i in only[0][5:].split(",")] if only else range(len(shots))
