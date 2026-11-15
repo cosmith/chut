@@ -52,12 +52,10 @@ Firmware plan: C with the Raspberry Pi Pico SDK and TinyUSB. The device appears 
 
 Target: type into whichever app is focused (mainly the Claude desktop app's Code tab and Codex). If nothing suitable is focused, bring the Claude app forward first.
 
-- **Dictation engine:** a system-wide Mac dictation app with a hold-to-talk global shortcut that types into the focused field, such as Superwhisper, VoiceInk, OpenWhispr or MetaWhisp (to be chosen by testing). The mic holds that app's shortcut down while the button is pressed.
-- **Why not the apps' own voice features:** the Claude app's double-Option quick entry sends to a regular chat, not Claude Code, and its Code tab dictation (Cmd+D) has a reported bug that drops the transcript. A system-wide tool also covers Codex.
-- **Falling back to Claude:** on press, the mic first taps a dedicated key (for example F19). A small Hammerspoon script on the Mac catches it and, if the frontmost app has no text field focused, activates the Claude app. About 150 ms later the mic holds the dictation shortcut.
-- **Fallback engine:** macOS built-in dictation, which is toggle-style.
-
-The firmware supports both hold and toggle modes for the dictation shortcut, so either kind of tool works.
+- **Claude app:** its own dictation, Cmd+D, works in the Code tab (tested by the user). A bug report claimed it drops the transcript; that doesn't happen here.
+- **Codex and other apps:** Cmd+D means something else in most apps, so each app needs its own action: Codex's own dictation shortcut if it has one, otherwise a system-wide dictation app with hold-to-talk (Superwhisper, VoiceInk, OpenWhispr or MetaWhisp, to be chosen by testing).
+- **Routing:** the mic sends one dedicated key (for example F19) for as long as the button is held. A small Hammerspoon script on the Mac maps it per frontmost app: Cmd+D in Claude, the right shortcut in Codex, and if no suitable app is focused, it brings Claude forward first and then starts Cmd+D. The firmware stays simple, and the mapping can change without reflashing.
+- **Open:** whether Cmd+D is tap-to-start, tap-to-stop or hold-to-talk. The script handles either, but it needs to know which.
 
 ## Parts ordered
 
