@@ -48,9 +48,16 @@ Firmware plan: C with the Raspberry Pi Pico SDK and TinyUSB. The device appears 
 - **Filtering:** a high-pass filter around 100 Hz against handling noise and close-talk bass.
 - **Gain:** set by the macOS input volume slider.
 
-### Open question: how the Claude app's voice shortcut behaves
+### Where the text goes
 
-The Claude desktop app lets you set a voice shortcut (Caps Lock, a custom key combination, or none) in Settings. It is not confirmed whether the shortcut is hold-to-talk or press-to-start, press-to-stop. The firmware will support both modes and the right one is picked by testing. Fallback: macOS built-in dictation.
+Target: type into whichever app is focused (mainly the Claude desktop app's Code tab and Codex). If nothing suitable is focused, bring the Claude app forward first.
+
+- **Dictation engine:** a system-wide Mac dictation app with a hold-to-talk global shortcut that types into the focused field, such as Superwhisper, VoiceInk, OpenWhispr or MetaWhisp (to be chosen by testing). The mic holds that app's shortcut down while the button is pressed.
+- **Why not the apps' own voice features:** the Claude app's double-Option quick entry sends to a regular chat, not Claude Code, and its Code tab dictation (Cmd+D) has a reported bug that drops the transcript. A system-wide tool also covers Codex.
+- **Falling back to Claude:** on press, the mic first taps a dedicated key (for example F19). A small Hammerspoon script on the Mac catches it and, if the frontmost app has no text field focused, activates the Claude app. About 150 ms later the mic holds the dictation shortcut.
+- **Fallback engine:** macOS built-in dictation, which is toggle-style.
+
+The firmware supports both hold and toggle modes for the dictation shortcut, so either kind of tool works.
 
 ## Parts ordered
 
