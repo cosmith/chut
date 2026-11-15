@@ -148,7 +148,7 @@ def device(name, colorway, loc, rot_z_deg, standing=False):
     if is_stick:
         s = STICK
         yf = lambda x: -math.sqrt(s["R"] ** 2 - x * x) - 0.03   # on the curved front
-        bh = {"stickk1": 20.0, "stickk2": 24.0, "stickk3": 28.0, "stickk4": 32.0}.get(name, 17.4)
+        bh = {"stickk1": 20.0, "stickk2": 24.0, "stickk3": 28.0, "stickk4": 32.0}.get(name, 24.0)
         led_z = s["btn_z"] + bh / 2 + 9.0
         text(root, "live", 1.9, Vector((2.0, yf(3.5), led_z)), mats["text"], FACE_NEG_Y, align="LEFT")
         text(root, "ptt—1", 3.2, Vector((0, yf(1.6), 32.0)), mats["text"], FACE_NEG_Y_VERT)
@@ -385,9 +385,9 @@ def shot_walkie_grille(colorway, out):
 
 if __name__ == "__main__":
     shots = [
-        lambda: shot_key_variants("main", "keys_top"),
-        lambda: shot_key_variants("main", "keys_angle", overhead=False),
-        lambda: shot_hero("stickk3", "main", "stick_hero"),
+        lambda: shot_hero("stick", "main", "stick_hero"),
+        lambda: shot_stick_views("main", "stick_views"),
+        lambda: shot_grille_detail("main", "stick_grille"),
     ]
     only = [a for a in sys.argv if a.startswith("only=")]
     idx = [int(i) for i in only[0][5:].split(",")] if only else range(len(shots))

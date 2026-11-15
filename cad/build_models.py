@@ -241,7 +241,7 @@ def low_keycap(R, plate_y, z, proud, size=17.4, top=14.4, corner=2.6, skirt=SKIR
     return cap
 
 
-def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(17.4, 17.4)):
+def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0)):
     """key_size: (length along the tube, width across it) of the custom key."""
     L, D = STICK_L, STICK_D
     R = D / 2
@@ -389,13 +389,8 @@ if __name__ == "__main__":
     # The walkie-talkie and the other stick variants were dropped after v10;
     # see cad/renders/history/ and git history.
     # 2 mm chamfer chosen after comparing 1, 2 and 3 mm (v14).
-    variants = (
-        ("stick", build_stick),                                          # v16 key, 17.4 x 17.4
-        ("stickk1", lambda: build_stick(key_size=(20.0, 15.0))),         # 1: 15 wide x 20 long
-        ("stickk2", lambda: build_stick(key_size=(24.0, 14.0))),         # 2: 14 x 24
-        ("stickk3", lambda: build_stick(key_size=(28.0, 13.0))),         # 3: 13 x 28
-        ("stickk4", lambda: build_stick(key_size=(32.0, 13.0))),         # 4: 13 x 32
-    )
+    # Key variant 2 (14 x 24 mm) chosen after comparing four sizes (v18).
+    variants = (("stick", build_stick),)
     for name, fn in variants:
         parts = fn()
         save(name, parts)

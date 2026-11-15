@@ -17,10 +17,10 @@ Status (15 November 2026): requirements and concept settled, parts ordered, shap
 
 ## Concept
 
-- **Form (chosen):** a round stick, 24 mm across and 118 mm long, fully round so it works in any orientation. The concept CAD and renders are in `cad/` (current version v12). The walkie-talkie and pistol-grip shapes were dropped.
-- **Grille:** a flat top end with a small bezel and a slotted grille plate. The mic faces the mouth from just below the lips, whichever way the stick is held.
+- **Form (chosen):** a round stick, 24 mm across and 118 mm long, fully round so it works in any orientation. The concept CAD and renders are in `cad/` (current version v19). The walkie-talkie and pistol-grip shapes were dropped.
+- **Grille:** a flat top end with a 2 mm, 45° chamfer and diagonal slits cut straight into the housing. The mic faces the mouth from just below the lips, whichever way the stick is held.
 - **Foam:** 5–8 mm of open-cell foam fills a pocket between the grille and the mic, with fine mesh under the grille. The mic's port is sealed so it only connects to the foam pocket.
-- **Button:** one square 1u keycap, purple, on one full-size MX switch, standing 3 mm proud. Thumb on the key, or turn the stick round to press it with the index finger.
+- **Button:** one custom low keycap, purple, 14 × 24 mm, standing 3.5 mm proud in a rounded cutout, on one full-size MX switch. Thumb on the key, or turn the stick round to press it with the index finger.
 - **Layout inside:** in line, top to bottom: mic, switch, controller board. The board's own USB-C socket sits at the tail, so the cable is detachable.
 - **On the desk:** lies on its flat back, button and grille facing up, on a non-slip surface.
 - **Indicator:** an LED above the key, clear of the fingers, shows when audio is live.
