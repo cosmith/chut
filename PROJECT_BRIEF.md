@@ -52,10 +52,11 @@ Firmware plan: C with the Raspberry Pi Pico SDK and TinyUSB. The device appears 
 
 Target: type into whichever app is focused (mainly the Claude desktop app's Code tab and Codex). If nothing suitable is focused, bring the Claude app forward first.
 
-- **Claude app:** its own dictation, Cmd+D, works in the Code tab (tested by the user). A bug report claimed it drops the transcript; that doesn't happen here.
-- **Codex and other apps:** Cmd+D means something else in most apps, so each app needs its own action: Codex's own dictation shortcut if it has one, otherwise a system-wide dictation app with hold-to-talk (Superwhisper, VoiceInk, OpenWhispr or MetaWhisp, to be chosen by testing).
-- **Routing:** the mic sends one dedicated key (for example F19) for as long as the button is held. A small Hammerspoon script on the Mac maps it per frontmost app: Cmd+D in Claude, the right shortcut in Codex, and if no suitable app is focused, it brings Claude forward first and then starts Cmd+D. The firmware stays simple, and the mapping can change without reflashing.
-- **Open:** whether Cmd+D is tap-to-start, tap-to-stop or hold-to-talk. The script handles either, but it needs to know which.
+- **Dictation engine:** the ChatGPT Mac app's system-wide dictation. It types into whichever app is focused (Claude, Codex, anything), already works for the user in French, and its shortcut is "hold to dictate, or double-tap for hands-free", currently Cmd+D. Hold-to-dictate matches the mic's button exactly.
+- **Shortcut:** rebind ChatGPT's dictation from Cmd+D to a key nobody types by hand, so it can't clash with Cmd+D in other apps and only the mic triggers it. Preferred: F19 if ChatGPT's shortcut recorder accepts it, otherwise a rare combination such as Ctrl+Option+Cmd+D. The firmware holds that key down for exactly as long as the button is pressed, plus the release tail.
+- **Mic selection:** ChatGPT, or macOS input settings, must use the mic as input.
+- **"Nothing focused, use Claude" (optional):** a small Hammerspoon script can watch for the same key and, if no text field is focused, bring the Claude app forward first. Only worth adding if it turns out to be needed.
+- **Fallbacks:** the Claude app's own dictation; other system-wide tools (Superwhisper, VoiceInk); macOS built-in dictation.
 
 ## Parts ordered
 
