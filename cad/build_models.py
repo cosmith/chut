@@ -297,7 +297,17 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         pass
 
     # Grille cut straight into the housing's top end: diagonal slits at 45 deg
-    shell = body - prism(R - WALL, L - 2 * WALL, WALL)
+    # Interior: round, but with a pointed-arch ceiling in each half (45-degree
+    # sides, 10 mm flat top) so the halves print lying on their split face with
+    # no supports. The outside stays round.
+    ri0 = R - WALL
+    arch = Pos(0, 0, WALL) * Rot(0, 0, 45) * Box(ri0 * 2, ri0 * 2, L - 2 * WALL, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    flat = Pos(0, 0, WALL) * Box(2 * R, 2 * (ri0 - 1.0), L - 2 * WALL, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    t45 = ri0 / math.sqrt(2)          # height where the circle's slope reaches 45 degrees
+    upper = Pos(0, 0, WALL) * (Box(2 * R, 2 * R, L - 2 * WALL, align=(Align.CENTER, Align.CENTER, Align.MIN))
+                               - Box(2 * R, 2 * t45, L - 2 * WALL, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+    interior = (prism(ri0, L - 2 * WALL, WALL) + upper) & arch & flat   # circle below 45 deg, straight 45 deg lines above
+    shell = body - interior
     slit_r = R - chamfer - 1.2          # keep the slits on the flat, clear of the chamfer
     for k in range(-4, 5):
         v = k * 2.2
@@ -367,11 +377,13 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         plug = usb_plug(xiao_z0 + 3.6 - 1.0 - 7.3 / 2, y_usb)       # tongue fully in the receptacle
         board = xiao_board(xiao_z0, xiao_yb)
         for sx in (-1, 1):
-            rail = Pos(sx * 7.6, xiao_yb + 3.0, xiao_z0 + XIAO_L / 2) * Box(2.4, 6.0, XIAO_L - 2.0)
+            rail = Pos(sx * 8.0, xiao_yb + 3.0, xiao_z0 + XIAO_L / 2) * Box(3.2, 6.0, XIAO_L - 2.0)
+            # foot down to the split face, outside the board edge, so the rail grows from the bed
+            rail = rail + Pos(sx * 9.5, xiao_yb / 2, xiao_z0 + XIAO_L / 2) * Box(0.8, xiao_yb + 0.2, XIAO_L - 2.0)
             shell = shell + (rail & disk(0, L))
             clip = Pos(sx * 8.3, xiao_yb - XIAO_T - 3.0, xiao_z0 + XIAO_L / 2) * Box(1.4, 6.0, 6.0)
             shell = shell + (clip & disk(0, L))
-        shell = shell + (Pos(0, xiao_yb + 2.0, xiao_z0 + XIAO_L + 1.4) * Rot(45, 0, 0) * Box(14.0, 2.8, 2.8) & disk(0, L))   # end stop, diamond section
+        shell = shell + (Pos(0, 3.0, xiao_z0 + XIAO_L + 1.4) * Box(14.0, 6.0, 2.8) & disk(0, L))   # end stop, from the split face
 
         # Switch plate: separate printed part. The switch clicks into it first,
         # then it drops into the front half on four ribs and is held by posts
@@ -395,7 +407,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         # is thinned to 1.6 mm here because the board's diagonal is 19.8 mm.
         foam_t = 1.5
         mic_top = L - WALL - foam_t
-        shell = shell - disk(mic_top - MIC_T - 2.0, MIC_T + 2.0 + 0.01, ri + 0.4)
+        shell = shell - disk(mic_top - MIC_T - 2.0, MIC_T + 2.0 + foam_t, ri + 0.4)   # pocket up to the end wall
         z_sh = mic_top - MIC_T - 1.6
         shelf = disk(z_sh, 1.6, ri + 0.4) - (Pos(0, 0, z_sh - 0.01) * Cone(ri + 0.41, ri - 1.0, 1.42, align=(Align.CENTER, Align.CENTER, Align.MIN))) \
             - disk(z_sh + 1.4, 0.3, ri - 1.0)   # 45-degree underside: self-supporting

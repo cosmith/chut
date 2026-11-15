@@ -72,32 +72,34 @@ floor = R + 3.5 - 11.4
 btn_z = STICK_L - 42.0
 kl, kw = 24.0, 14.0
 
-# Shell halves: standing on the bottom end (as built: z = 0 is the bottom)
-save("1_front_half_PETG", parts["front"])
-save("2_back_half_PETG", parts["back"])
+# Shell halves: lying on their flat split face, outside up. Stable on any
+# printer (the tall upright version failed on a bed-slinger); the pointed-arch
+# interior means no supports are needed.
+save("1_front_half", Rot(-90, 0, 0) * parts["front"])   # split face (+Y) onto the bed
+save("2_back_half", Rot(90, 0, 0) * parts["back"])      # split face (-Y) onto the bed
 
 # Switch plate: flat. Two hole sizes to find the one the switch clips into snugly.
 plate = parts["plate"]
 plate_flat = Rot(90, 0, 0) * plate                     # its normal (Y) becomes Z
-save("3a_switch_plate_14.0_PETG", plate_flat)
+save("3a_switch_plate_14.0", plate_flat)
 _c = plate_flat.bounding_box().center()
 plate_141 = plate_flat - (Pos(_c.X, _c.Y, _c.Z) * Box(14.1, 14.1, 10))
-save("3b_switch_plate_14.1_PETG", plate_141)
+save("3b_switch_plate_14.1", plate_141)
 
 # Key: top face down. FDM version has a flat top; resin version keeps the dish.
 key_fdm = hollow_key(parts["button"], floor, btn_z, kl, kw, dished=False)
 key_resin = hollow_key(parts["button"], floor, btn_z, kl, kw, dished=True)
-save("4a_key_FDM_flat-top_PETG", Rot(90, 0, 0) * key_fdm)       # -Y (top) becomes -Z (bed)
+save("4a_key_FDM_flat-top", Rot(90, 0, 0) * key_fdm)       # -Y (top) becomes -Z (bed)
 save("4b_key_RESIN_dished", Rot(90, 0, 0) * key_resin)
 
 # Cable boot: wide end down
-save("5_cable_boot_TPU", Rot(180, 0, 0) * parts["boot"])
+save("5_cable_boot_TPU-or-PLA", Rot(180, 0, 0) * parts["boot"])
 
 # --- Test pieces (print these first, ~20 min total) ---------------------------
 
 # Top end only: checks the slits, chamfer and the mic pocket fit (last 16 mm)
 cut = Pos(0, 0, STICK_L - 16) * Box(100, 100, 100, align=(Align.CENTER, Align.CENTER, Align.MIN))
-save("T1_top_end_test_PETG", (parts["front"] & cut) + (parts["back"] & cut))
+save("T1_top_end_test", (parts["front"] & cut) + (parts["back"] & cut))
 
 # Stem socket strip: four sockets 4.05 / 4.15 / 4.25 / 4.35 mm (arms 1.25..1.40 mm),
 # press a switch stem into each and keep the one that grips without cracking.
@@ -109,13 +111,13 @@ for i, (w, t) in enumerate(((4.05, 1.25), (4.15, 1.30), (4.25, 1.35), (4.35, 1.4
         with Locations((x, -3.4)):
             Text(str(i + 1), font_size=2.6)
     strip = strip - (Pos(0, 0, -0.4) * extrude(sk.sketch, amount=0.4))
-save("T2_stem_socket_test_PETG", strip)
+save("T2_stem_socket_test", strip)
 
 # Plate hole test: 13.9 / 14.0 / 14.1 / 14.2 mm holes in 1.5 mm plate
 ptest = Box(4 * 19 + 2, 20, 1.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
 for i, h in enumerate((13.9, 14.0, 14.1, 14.2)):
     x = -28.5 + i * 19
     ptest = ptest - (Pos(x, 0, 0) * Box(h, h, 5))
-save("T3_plate_hole_test_PETG", ptest)
+save("T3_plate_hole_test", ptest)
 
 print("done ->", OUT)

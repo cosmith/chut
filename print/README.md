@@ -1,4 +1,4 @@
-# Test print: PTT mic stick (v20)
+# Test print: PTT mic stick (v21)
 
 Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the files with `python3 cad/export_print.py`.
 
@@ -8,37 +8,45 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 
 | File | Check | Report back |
 |---|---|---|
-| `T1_top_end_test_PETG.stl` | Top end only: slits, chamfer, mic pocket | Are the slits clean? Does the mic board drop into the pocket? |
-| `T2_stem_socket_test_PETG.stl` | Four cross sockets for the switch stem, numbered 1–4 (4.05 to 4.35 mm) | Which number grips the stem firmly without cracking? |
-| `T3_plate_hole_test_PETG.stl` | Plate holes: 13.9 / 14.0 / 14.1 / 14.2 mm | Which hole does the switch click into and stay in? |
+| `T1_top_end_test.stl` | Top end only: slits, chamfer, mic pocket | Are the slits clean? Does the mic board drop into the pocket? |
+| `T2_stem_socket_test.stl` | Four cross sockets for the switch stem, numbered 1–4 (4.05 to 4.35 mm) | Which number grips the stem firmly without cracking? |
+| `T3_plate_hole_test.stl` | Plate holes: 13.9 / 14.0 / 14.1 / 14.2 mm | Which hole does the switch click into and stay in? |
 
 ## 2. Full set
 
-| File | Qty | Material | Notes |
-|---|---|---|---|
-| `1_front_half_PETG.stl` | 1 | PETG (or PLA) | Stands 118 mm tall; use a brim |
-| `2_back_half_PETG.stl` | 1 | PETG (or PLA) | Same as the front half; print both together |
-| `3a_switch_plate_14.0_PETG.stl` | 1 | PETG | Use whichever hole size won on T3 |
-| `3b_switch_plate_14.1_PETG.stl` | 1 | PETG | |
-| `4a_key_FDM_flat-top_PETG.stl` | 1 | PETG, any colour, purple ideally | Top face on the bed, flat top (dish removed for FDM) |
-| `4b_key_RESIN_dished.stl` | 1 | Resin | Better stem fit and the dished top; for a resin printer or a service such as JLC3DP |
-| `5_cable_boot_TPU.stl` | 1 | TPU 95A | If you have no TPU, PETG works for a test |
+| File | Qty | Notes |
+|---|---|---|
+| `1_front_half.stl` | 1 | Lies flat on its split face, outside up. No supports. |
+| `2_back_half.stl` | 1 | Same |
+| `3a_switch_plate_14.0.stl` | 1 | Use whichever hole size won on T3 |
+| `3b_switch_plate_14.1.stl` | 1 | |
+| `4a_key_FDM_flat-top.stl` | 1 | Top face on the bed; the flat top replaces the dish for FDM |
+| `4b_key_RESIN_dished.stl` | 1 | Only for a resin printer or a printing service |
+| `5_cable_boot_TPU-or-PLA.stl` | 1 | TPU ideally; PLA is fine for a test fit |
 
-## Slicer settings (PETG, 0.4 mm nozzle)
+**Why the halves now lie flat:** v20 printed them standing up, and on the A1 mini (a bed-slinger) the tall, narrow halves broke loose. v21 lays them flat on their split face. The inside ceiling of each half is now a pointed arch: 45° sides and a 10 mm flat top that bridges cleanly. So nothing needs support, and each half sits on about 700 mm² of bed instead of 160.
+
+## Bambu Studio, A1 mini, PLA
 
 | Setting | Value |
 |---|---|
-| Layer height | 0.12–0.16 mm (0.12 for the shell and the key) |
-| Walls | 4 |
-| Top and bottom layers | 5 |
-| Infill | 15% gyroid |
-| Supports | **Off** for every part; nothing needs them in these orientations |
-| Brim | 6–8 mm on the two halves. They are tall and narrow, so stop if they wobble. |
-| Speed | Outer walls 40 mm/s or slower; tall thin parts like it slow |
-| Seam | Put it on the flat split face, so it ends up inside the stick |
-| Elephant foot compensation | 0.15 mm |
+| Filament | Bambu PLA Basic (or your PLA), default temperatures |
+| Process | 0.12 mm Fine for the halves and the key; 0.20 mm Standard is fine for the test pieces and the plate |
+| Wall loops | 4 |
+| Top and bottom shell layers | 5 |
+| Sparse infill | 15% gyroid |
+| Support | **Off** for everything |
+| Brim | None needed; auto is fine |
+| Seam | Aligned or back; it lands on the split face or the ends |
+| Plate | Textured PEI |
+| Placement | Halves anywhere, lengthwise along X or Y. Each is only 12 mm tall. |
 
-The halves are 118 mm tall with a small footprint. If they wobble, print them with a 0.4 mm gap between their flat split faces and a shared brim.
+**Key:** 0.08 mm Extra Fine gives a better fit for the cross socket.
+
+**PLA notes:**
+- **Heat-set inserts:** press them in at about 180–190 °C.
+- **Heat:** PLA softens around 55 °C, so don't leave the stick in a hot car.
+- **Brittleness:** a tight switch hole may crack instead of flexing, so print T3 first.
 
 ## Hardware for the full assembly
 
@@ -50,7 +58,7 @@ The halves are 118 mm tall with a small footprint. If they wobble, print them wi
 | Thin silicone wire, 28–30 AWG | About 7 short lengths |
 | Open-cell foam disc, about 19 mm across × 1.5 mm, cut from the BerryBase windscreen | 1 |
 
-Press the inserts in with a soldering iron at about 220 °C for PETG, into the two bosses on the front half.
+Press the inserts with a soldering iron (180–190 °C for PLA, about 220 °C for PETG) into the two bosses on the front half.
 
 ## Known limits of this test version
 

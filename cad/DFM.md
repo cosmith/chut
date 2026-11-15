@@ -1,6 +1,6 @@
 # Can the stick be 3D printed?
 
-Mostly yes, on an ordinary FDM printer. The two shell halves print **standing up on their bottom end**, which needs no support. One part and two fits need real measurements before printing. The cap (the custom keycap) is the hardest part: the safest route is to get it resin printed.
+Mostly yes, on an ordinary FDM printer. Since v21 the two shell halves print **lying flat on their split face**, with no supports. One part and two fits need real measurements before printing. The cap (the custom keycap) is the hardest part: the safest route is to get it resin printed.
 
 This review is of the v20 CAD in `cad/build_models.py`. Overhangs and part overlaps were checked by script: `trimesh` measures each part in its print orientation, and a build123d check looks for overlaps between parts.
 
@@ -20,17 +20,22 @@ This review is of the v20 CAD in `cad/build_models.py`. Overhangs and part overl
 
 | Part | Material | Orientation | Supports |
 |---|---|---|---|
-| Front and back halves | PETG or PLA, 0.4 mm nozzle, 0.12–0.16 mm layers | Standing on the bottom end, both halves together, with a brim | None outside. Inside, only short bridges. |
-| Switch plate | PETG | Flat | None |
-| Cable boot | TPU 95A | Wide end down | None |
-| Key | Resin (SLA) recommended. FDM is possible. | Top face down | Inside only |
-| Foam disc | Cut from the BerryBase windscreen foam | — | — |
+| Front and back halves | PLA or PETG, 0.12 mm layers | Flat on the split face, outside up | None |
+| Switch plate | PLA or PETG | Flat | None |
+| Cable boot | TPU 95A, or PLA for a test | Wide end down | None |
+| Key | Resin recommended; FDM at 0.08 mm works for tests | Top face down | None |
 
-**Why standing up:** printed split face down, each half carries about 1,800 mm² of overhang. That is the whole inner arch, plus every rib and post hanging off it. Standing up, that drops to about 300 mm² per half, and all of it is inside, mostly short bridges under 16 mm. It has two more benefits:
-- **Grille:** the slits become vertical holes with crisp edges.
-- **Chamfers:** both 45° chamfers face up, so they print cleanly.
+**History of the orientation:**
+- **v20, upright:** each half stood on its bottom end. The test print on a Bambu A1 mini failed: the bed moves along Y, and the 118 mm tall, 24 × 12 mm parts broke loose, tree supports and all.
+- **v21, flat:** a round inner ceiling printed flat would need support all along its length. So the interior of each half is now a **pointed arch**: round up to 45°, straight 45° lines above, and a 10 mm flat top. The outside stays round, and the wall stays at least 2 mm everywhere. The arch costs a little room at the very top of each half. Nothing sits there, and the collision check still passes.
 
-**Bottom end:** the 2 mm fillet was replaced with a 1.5 mm, 45° chamfer so it prints cleanly on the bed. It also echoes the top end.
+**Remaining overhang per half:** about 80 mm². That's a 5 mm-long round ceiling over the mic pocket, plus the 4 mm cable hole. The rest is about 0.8–1.1 cm² of short flat bridges, about 10 mm wide across the arch top.
+
+**Changes so features start from the bed:**
+- **Board rails:** a foot now reaches down to the split face, outside the board's edge.
+- **Board end stop:** now a block standing on the split face.
+
+**Grille:** the slits now sit in a vertical end wall. Because they're angled at 45°, their top edges are 45° overhangs and print without support.
 
 ## Checks
 
@@ -38,7 +43,7 @@ This review is of the v20 CAD in `cad/build_models.py`. Overhangs and part overl
 |---|---|
 | Wall thickness | 2.0 mm, or 5 lines at 0.4 mm. Thinned to 1.6 mm around the mic. OK |
 | Grille slits | 1.0 mm wide with 1.2 mm bars. OK at 0.4 mm. Print a test end first. |
-| Overhangs, upright | About 300 mm² per half, all inside, all short bridges. OK |
+| Overhangs, flat (v21) | About 80 mm² of steep overhang per half, plus short flat bridges across the arch top. No supports needed. OK |
 | Part overlaps | None, apart from the two intended ones: the plug inside the USB socket, and the stand-in solid key around the switch |
 | Mic board fit | Its diagonal is 19.8 mm against a 20 mm bore. Too tight, so the wall is thinned locally to give 20.8 mm. OK, check the print |
 | Controller board fit | 17.8 mm wide in a 19.6 mm chord where it sits. OK |
