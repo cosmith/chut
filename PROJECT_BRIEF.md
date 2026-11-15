@@ -17,7 +17,11 @@ Status (15 November 2026): requirements and concept settled, parts ordered, shap
 
 ## Concept
 
-- **Form:** a small bar about 60 × 22 mm, 20–23 mm thick at the button. The size is estimated from typical part dimensions and will be set by the playdough models.
+- **Form:** two shortlisted shapes from the playdough models, both pressable with either the thumb or the index finger:
+  - **Stick:** about 110–125 mm long and 32–36 mm wide, a raised button pad on the front face near the top.
+  - **Walkie-talkie:** a flat slab about 100–110 mm long and 60 mm wide, a button on one edge near the top.
+  - Sizes are rough estimates from an angled photo; accurate measurements pending. Both are longer than the first 60 mm estimate, because the hand wants to wrap all four fingers around it. The parts need about 22 mm of width and 20 mm of depth at the switch.
+  - The pistol grip model was dropped.
 - **Grille:** on the top end, slanted 30–45° toward the user, held just under the mouth so the voice reaches it and the breath passes over it.
 - **Foam:** 5–8 mm of open-cell foam fills a pocket between the grille and the mic, with fine mesh under the grille. The mic's port is sealed so it only connects to the foam pocket.
 - **Button:** a thumb button on the same face as the grille, below it. The index finger braces the back. It uses a full-size keyboard switch with a custom 3D-printed cap.
