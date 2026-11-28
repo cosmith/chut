@@ -140,14 +140,14 @@ def mx_switch(plane, parts="all"):
 
 
 def stem_key(plane, length, width, corner=2.6, skirt=8.6, wall=1.2, top_gap=0.25,
-             socket_w=4.15, socket_t=1.35, taper_h=2.0, shrink=2.4, dish=0.45):
+             socket_w=4.15, socket_t=1.35, taper_h=2.0, shrink=2.4, dish=0.45, top_over_plate=None):
     """Key that sits on an MX stem and clears the housing over the full 4 mm of
     travel. `plane`: plate top, z out of the device, x along the key's length.
     The skirt ends `skirt` mm above the plate: low enough to look seated, high
     enough that at full travel it is still above the part of the housing that is
     wider than the key's hollow. A post with a cross socket hangs from the top
     and follows the stem down into the housing."""
-    top = MX_STEM_TOP + top_gap + wall
+    top = top_over_plate if top_over_plate else MX_STEM_TOP + top_gap + wall
     ceiling = top - wall
     t0 = top - taper_h
     pl = lambda h: plane.offset(h)
@@ -189,8 +189,9 @@ def stem_key(plane, length, width, corner=2.6, skirt=8.6, wall=1.2, top_gap=0.25
         with BuildSketch(pl(MX_SHOULDER_TOP + 0.1)):
             RectangleRounded(6.6, 5.0, 1.2)
         extrude(amount=post_h + 0.01)
-    cross = (Box(socket_w, socket_t, post_h) + Box(socket_t, socket_w, post_h))
-    cross = plane.location * Pos(0, 0, MX_SHOULDER_TOP + 0.1 + post_h / 2 - 0.01) * cross
+    sock_h = MX_STEM_TOP + top_gap - (MX_SHOULDER_TOP + 0.1)       # socket only as deep as the cross; solid above
+    cross = (Box(socket_w, socket_t, sock_h) + Box(socket_t, socket_w, sock_h))
+    cross = plane.location * Pos(0, 0, MX_SHOULDER_TOP + 0.1 + sock_h / 2 - 0.01) * cross
     key = key + po.part - cross
     return key
 
@@ -230,6 +231,7 @@ def save(name, parts):
 # ---------------------------------------------------------------------------
 STICK_D = 24.0
 STICK_L = 118.0
+PLATE_FRONT = 0.8    # switch plate top 0.8 mm in front of the axis: the key's skirt ends inside the tube wall
 
 
 def section(profile, a):
@@ -429,7 +431,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     btn_h = 28.0 if key == "rect" else (key_size[0] if key == "custom" else 18.0)
     if key == "custom":
         proud = 3.5
-        floor = R + proud - (MX_STEM_TOP + 0.25 + 1.2)   # plate top, mm in front of the axis (about 3.6)
+        floor = PLATE_FRONT      # plate top, mm in front of the axis: the switch sits deep so the key's skirt hides inside the wall
     else:
         floor = R + CAP_ABOVE_PLATE - CAP_TOP_OVER_PLATE
     kplane = Plane(origin=(0, -floor, btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
@@ -442,7 +444,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         corner = min(2.6, kw / 2 - 1.0)
         shell = key_well(shell, kplane, well_w=kw + 1.2, well_l=kl + 1.2, depth_out=14, corner_r=corner + 0.6,
                          with_plate=not internals)
-        cap = stem_key(kplane, kl, kw, corner=corner)
+        cap = stem_key(kplane, kl, kw, corner=corner, top_over_plate=R + proud - floor)
     elif key == "square":
         shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12)
         cap = keycap(cap_plane, units=1.0, height=CAP_TOTAL_H)
@@ -491,11 +493,14 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         # then it drops into the front half on four ribs and is held by posts
         # from the back half when the shell closes.
         plate_t = 1.5
-        plate = (kplane.location * Pos(0, 0, -plate_t / 2) * Box(18.0, 18.0, plate_t)) & disk(0, L, ri - 0.2)
+        # Pocket in the back half around the switch body: the pointed-arch ceiling
+        # pinches in behind a deep switch (wall stays >= 1.3 mm here).
+        shell = shell - (Pos(0, 3.5, btn_z) * Box(16.2, 7.0, 17.2))
+        plate = (kplane.location * Pos(0, 0, -plate_t / 2) * Box(22.0, 18.0, plate_t)) & disk(0, L, ri - 0.2)
         plate = plate - (kplane.location * Box(14.0, 14.0, 10))
         for sx in (-1, 1):
             for sz in (-1, 1):
-                pz = btn_z + sz * 7.8
+                pz = btn_z + sz * 10.0           # beyond the switch's ends (it spans +/-7.8)
                 rib = Pos(sx * 8.7, -floor - 2.0, pz) * Box(1.4, 4.0, 1.6)            # in front of the plate
                 post = Pos(sx * 8.2, -floor + plate_t + 5.0, pz) * Rot(0, 45, 0) * Box(1.6, 10.0, 1.6)  # diamond section: self-supporting
                 shell = shell + (rib & disk(0, L)) + (post & disk(0, L))
