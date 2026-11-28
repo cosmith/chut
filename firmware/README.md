@@ -8,7 +8,7 @@ The device shows up on the Mac as two things:
 
 While the button is held, it holds **Ctrl+Option+Shift+Cmd+B** down (set as the ChatGPT Mac app's hold-to-dictate shortcut) and its audio is live. Otherwise it sends silence.
 
-**Status:** builds cleanly but has not been tested on hardware yet.
+**Status:** works on the bench: USB mic, gated audio and the dictation shortcut tested on macOS with the ChatGPT app.
 
 ## What happens when you press
 
