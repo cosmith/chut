@@ -120,9 +120,20 @@ static bool     key_down, key_sent;
 #else
 #define LED_ON_LEVEL 1
 #endif
-static void led_set(bool on) { gpio_put(PICO_DEFAULT_LED_PIN, on ? LED_ON_LEVEL : !LED_ON_LEVEL); }
+static void led_set(bool on) {
+    gpio_put(PICO_DEFAULT_LED_PIN, on ? LED_ON_LEVEL : !LED_ON_LEVEL);
+#if PIN_LED_EXT >= 0
+    gpio_put(PIN_LED_EXT, on);              // external LED behind the window, active high
+#endif
+}
 #else
-static void led_set(bool on) { (void)on; }
+static void led_set(bool on) {
+#if PIN_LED_EXT >= 0
+    gpio_put(PIN_LED_EXT, on);
+#else
+    (void)on;
+#endif
+}
 #endif
 
 static bool button_raw(void) { return !gpio_get(PIN_BUTTON); }   // pressed = pulled to GND
@@ -189,6 +200,10 @@ int main(void) {
     gpio_init(PIN_BUTTON);
     gpio_set_dir(PIN_BUTTON, GPIO_IN);
     gpio_pull_up(PIN_BUTTON);
+#if PIN_LED_EXT >= 0
+    gpio_init(PIN_LED_EXT);
+    gpio_set_dir(PIN_LED_EXT, GPIO_OUT);
+#endif
 #ifdef PICO_DEFAULT_LED_PIN
     gpio_init(PICO_DEFAULT_LED_PIN);
     gpio_set_dir(PICO_DEFAULT_LED_PIN, GPIO_OUT);

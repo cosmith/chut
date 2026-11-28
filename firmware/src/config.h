@@ -12,6 +12,8 @@
 #define PIN_I2S_WS     1   // [D7] to mic LRCL / WS
 #define PIN_I2S_DATA   2   // [D8] to mic DOUT
 #define PIN_BUTTON     4   // [D9] to switch; other switch leg to GND
+#define PIN_LED_EXT    3   // [D10] to the 3 mm LED behind the window (via a resistor), LED cathode to GND.
+                           // Set to -1 if no external LED is fitted.
 
 // Which mic slot to use. One ICS-43434 with SEL tied to GND is LEFT.
 // A second mic with SEL tied to 3V3 shares the same three I2S wires as RIGHT.

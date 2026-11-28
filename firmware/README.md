@@ -35,6 +35,7 @@ While the button is held, it holds **Option+Shift+Cmd+V** down (the ChatGPT Mac 
 | D7 | 1 | Mic **LRCL** (WS) |
 | D8 | 2 | Mic **DOUT** |
 | D9 | 4 | Other leg of the switch |
+| D10 | 3 | External 3 mm LED behind the window, through a 100–220 Ω resistor; its cathode goes to GND |
 
 Pin names on the Adafruit ICS-43434 breakout are in bold.
 
