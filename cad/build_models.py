@@ -115,19 +115,84 @@ def key_well(shell, plane, well_w, well_l, depth_out, plate_t=1.5, round_well=Fa
     return (shell - well) + (plate - hole)
 
 
-def mx_switch(plane):
-    """Approximate MX switch body for visuals: bottom housing below the plate,
-    top housing above it, stem on top. Dimensions approximate."""
-    loc = plane.location
-    bottom = loc * Pos(0, 0, -2.5) * Box(14.0, 14.0, 5.0)
-    with BuildPart() as tp:
-        with BuildSketch(plane):
-            RectangleRounded(15.6, 15.6, 1.0)
-        with BuildSketch(plane.offset(6.6)):
-            RectangleRounded(11.0, 11.0, 1.5)
+# Cherry MX geometry, measured from the reference model in cad/vendor/ (heights above the plate top)
+MX_STEP = Path(__file__).parent / "vendor" / "SW_Cherry_MX_Plate.step"
+MX_STEP_PLATE_Z = 5.0          # plate top in the STEP's own coordinates
+MX_HOUSING_TOP = 6.25          # top of the housing
+MX_SHOULDER_TOP = 6.75         # stem shoulder (6.7 x 5.1) under the cross
+MX_STEM_TOP = 10.44            # tip of the 4 mm cross
+MX_TRAVEL = 4.0
+_mx_cache = {}
+
+
+def mx_switch(plane, parts="all"):
+    """Cherry MX switch from the reference STEP, placed with its plate top on
+    `plane` (z_dir out of the device, x_dir along the key's long axis; the
+    housing's narrower Y taper ends up across the key's width).
+    parts: "all", "housing" (fixed parts) or "stem" (moving stem)."""
+    if "solids" not in _mx_cache:
+        from build123d import import_step
+        _mx_cache["solids"] = import_step(str(MX_STEP)).solids()
+    so = _mx_cache["solids"]
+    pick = {"all": so, "housing": [so[0], so[1]], "stem": [so[2]]}[parts]
+    comp = Compound(children=[x.moved(Location((0, 0, -MX_STEP_PLATE_Z))) for x in pick])
+    return plane.location * comp
+
+
+def stem_key(plane, length, width, corner=2.6, skirt=8.6, wall=1.2, top_gap=0.25,
+             socket_w=4.15, socket_t=1.35, taper_h=2.0, shrink=2.4, dish=0.45):
+    """Key that sits on an MX stem and clears the housing over the full 4 mm of
+    travel. `plane`: plate top, z out of the device, x along the key's length.
+    The skirt ends `skirt` mm above the plate: low enough to look seated, high
+    enough that at full travel it is still above the part of the housing that is
+    wider than the key's hollow. A post with a cross socket hangs from the top
+    and follows the stem down into the housing."""
+    top = MX_STEM_TOP + top_gap + wall
+    ceiling = top - wall
+    t0 = top - taper_h
+    pl = lambda h: plane.offset(h)
+    with BuildPart() as ob:
+        with BuildSketch(pl(skirt)):
+            RectangleRounded(length, width, corner)
+        with BuildSketch(pl(t0)):
+            RectangleRounded(length, width, corner)
         loft()
-    stem = loc * Pos(0, 0, 6.6 + 1.8) * Box(4.1, 1.3, 3.6) + loc * Pos(0, 0, 6.6 + 1.8) * Box(1.3, 4.1, 3.6)
-    return bottom + tp.part + stem
+    with BuildPart() as ot:
+        with BuildSketch(pl(t0)):
+            RectangleRounded(length, width, corner)
+        with BuildSketch(pl(top)):
+            RectangleRounded(length - shrink, width - shrink, corner - 0.6)
+        loft()
+    key = ob.part + ot.part
+    # hollow, following the taper near the top
+    in_l, in_w = length - 2 * wall, width - 2 * wall
+    k = (ceiling - t0) / taper_h
+    with BuildPart() as c1:
+        with BuildSketch(pl(skirt - 0.5)):
+            RectangleRounded(in_l, in_w, corner - 1.2)
+        with BuildSketch(pl(t0)):
+            RectangleRounded(in_l, in_w, corner - 1.2)
+        loft()
+    with BuildPart() as c2:
+        with BuildSketch(pl(t0)):
+            RectangleRounded(in_l, in_w, corner - 1.2)
+        with BuildSketch(pl(ceiling)):
+            RectangleRounded(in_l - shrink * k, in_w - shrink * k, max(corner - 1.6, 0.6))
+        loft()
+    key = key - (c1.part + c2.part)
+    # dish
+    dish_r = 30.0
+    key = key - (plane.location * Pos(0, 0, top + dish_r - dish) * Rot(0, 90, 0) * Cylinder(dish_r, length + 10))
+    # stem post: fits inside the stem shoulder footprint so it can follow it into the housing
+    post_h = ceiling - (MX_SHOULDER_TOP + 0.1)
+    with BuildPart() as po:
+        with BuildSketch(pl(MX_SHOULDER_TOP + 0.1)):
+            RectangleRounded(6.6, 5.0, 1.2)
+        extrude(amount=post_h + 0.01)
+    cross = (Box(socket_w, socket_t, post_h) + Box(socket_t, socket_w, post_h))
+    cross = plane.location * Pos(0, 0, MX_SHOULDER_TOP + 0.1 + post_h / 2 - 0.01) * cross
+    key = key + po.part - cross
+    return key
 
 
 def cable_exit(shell):
@@ -364,7 +429,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     btn_h = 28.0 if key == "rect" else (key_size[0] if key == "custom" else 18.0)
     if key == "custom":
         proud = 3.5
-        floor = R + proud - 11.4    # MX stem top is 10.2 above the plate, plus a 1.2 mm cap top
+        floor = R + proud - (MX_STEM_TOP + 0.25 + 1.2)   # plate top, mm in front of the axis (about 3.6)
     else:
         floor = R + CAP_ABOVE_PLATE - CAP_TOP_OVER_PLATE
     kplane = Plane(origin=(0, -floor, btn_z), x_dir=(0, 0, 1), z_dir=(0, -1, 0))
@@ -377,8 +442,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         corner = min(2.6, kw / 2 - 1.0)
         shell = key_well(shell, kplane, well_w=kw + 1.2, well_l=kl + 1.2, depth_out=14, corner_r=corner + 0.6,
                          with_plate=not internals)
-        cap = low_keycap(R, floor, btn_z, proud, length=kl, width=kw, corner=corner,
-                         top=17.4 - 2.4)
+        cap = stem_key(kplane, kl, kw, corner=corner)
     elif key == "square":
         shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12)
         cap = keycap(cap_plane, units=1.0, height=CAP_TOTAL_H)
@@ -386,6 +450,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12, round_well=True)
         cap = round_keycap(cap_plane, height=CAP_TOTAL_H)
     switch = mx_switch(kplane)
+    switch_parts = (mx_switch(kplane, "housing"), mx_switch(kplane, "stem"))
 
     # LED above the key, between the key and the grille, clear of the fingers
     led_z = btn_z + btn_h / 2 + 9.0
