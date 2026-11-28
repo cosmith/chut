@@ -89,9 +89,11 @@ These numbers aren't published anywhere, and the CAD needs them:
 ## Phase 3: assemble into the shell
 
 1. **Inserts (optional):** if you're using screws, press the two M2 heat-set inserts into the front-half bosses with the iron at 180–190 °C for PLA.
-2. **Switch:** click it into the switch plate, from the side the key goes on.
+2. **Switch and key:**
+   - Click the switch into the switch plate, from the side the key goes on.
+   - Press the key onto the switch stem now. The key flares out below the tube surface, so it can't go in through the cutout from outside.
 3. **Front half:**
-   - Drop the plate in, key side out, onto its four ribs.
+   - From inside, feed the key up through the cutout, then lower the plate onto its four ribs.
    - Push the LED into the window from inside, with a drop of hot glue behind it.
 4. **Top end:**
    - Lay the foam disc into the pocket.
@@ -104,7 +106,6 @@ These numbers aren't published anywhere, and the CAD needs them:
 8. **Close:**
    - Line up the tongue with the groove and press the halves together until they click.
    - Optionally add the two M2 screws from the back.
-9. **Key:** press it onto the switch stem from outside.
-10. **Test again:** repeat the phase 1 tests.
+9. **Test again:** repeat the phase 1 tests. The key only comes off with the shell open.
 
 **Firmware updates later:** hold the key while plugging in the cable, for about half a second. The RP2350 drive appears; copy the new `.uf2` onto it.

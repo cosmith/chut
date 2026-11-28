@@ -30,7 +30,7 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 | File | Qty | Notes |
 |---|---|---|
 | `3a_switch_plate_14.0.stl` / `3b_switch_plate_14.1.stl` | 1 | Use whichever hole size won on T3 |
-| `4_key.stl` | 1 | Prints **top up**, standing on its skirt rim, so the dished top is the clean last surface. Supports **on**: tree, on build plate only. They go only inside, under the stem socket and the inner ceiling. Use a 3 mm brim, since the rim is narrow. Print at 0.08 mm Extra Fine. |
+| `4_key.stl` | 1 | Prints **top up**, standing on its skirt rim, so the dished top is the clean last surface. Supports **on**: tree, on build plate only, inside the key only. Use a 3 mm brim and 0.08 mm Extra Fine. Since v25 it flares to 16.2 mm at the bottom, so it fits from inside the shell (see BUILD.md). |
 | `5_cable_boot_TPU-or-PLA.stl` | 1 | |
 
 ### How the halves close

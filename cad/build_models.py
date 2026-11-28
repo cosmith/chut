@@ -139,6 +139,65 @@ def mx_switch(plane, parts="all"):
     return plane.location * comp
 
 
+def _profile_loft(plane, sections):
+    """Ruled loft through rounded rectangles: sections = [(h, length, width, corner), ...]."""
+    solid = None
+    for (h0, l0, w0, c0), (h1, l1, w1, c1) in zip(sections, sections[1:]):
+        with BuildPart() as bp:
+            with BuildSketch(plane.offset(h0)):
+                RectangleRounded(l0, w0, c0)
+            with BuildSketch(plane.offset(h1)):
+                RectangleRounded(l1, w1, c1)
+            loft()
+        solid = bp.part if solid is None else solid + bp.part
+    return solid
+
+
+def flared_key(plane, length, width, top_h, flare_h, skirt_h, flare=0.45, corner=2.6, wall=1.2,
+               top_gap=0.25, socket_w=4.15, socket_t=1.35, taper_h=2.0, shrink=2.4, dish=0.45):
+    """Key whose side walls flare outward below the tube surface, parallel-ish to
+    the switch housing's taper, so the skirt can reach deep into the tube wall
+    (hiding the underside) and still clear the housing over the full 4 mm.
+    Heights are above the plate top: top_h (key top), flare_h (where the sides
+    start to flare, at the tube surface), skirt_h (bottom of the skirt)."""
+    wide = width + 2 * flare * (flare_h - skirt_h)
+    wn = wall * math.sqrt(1 + flare * flare)                  # wall measured across, on the flared part
+    outer = _profile_loft(plane, [
+        (skirt_h, length, wide, corner),
+        (flare_h, length, width, corner),
+        (top_h - taper_h, length, width, corner),
+        (top_h, length - shrink, width - shrink, corner - 0.6)])
+    ceiling = top_h - wall
+    k = (ceiling - (top_h - taper_h)) / taper_h
+    inner = _profile_loft(plane, [
+        (skirt_h - 0.5, length - 2 * wall, wide - 2 * wn + 2 * flare * 0.5, corner - 1.2),
+        (flare_h, length - 2 * wall, width - 2 * wall, corner - 1.2),
+        (top_h - taper_h, length - 2 * wall, width - 2 * wall, corner - 1.2),
+        (ceiling, length - 2 * wall - shrink * k, width - 2 * wall - shrink * k, max(corner - 1.6, 0.6))])
+    key = outer - inner
+    dish_r = 30.0
+    key = key - (plane.location * Pos(0, 0, top_h + dish_r - dish) * Rot(0, 90, 0) * Cylinder(dish_r, length + 10))
+    post_h = ceiling - (MX_SHOULDER_TOP + 0.1)
+    with BuildPart() as po:
+        with BuildSketch(plane.offset(MX_SHOULDER_TOP + 0.1)):
+            RectangleRounded(6.6, 5.0, 1.2)
+        extrude(amount=post_h + 0.01)
+    sock_h = MX_STEM_TOP + top_gap - (MX_SHOULDER_TOP + 0.1)
+    cross = plane.location * Pos(0, 0, MX_SHOULDER_TOP + 0.1 + sock_h / 2 - 0.01) * (Box(socket_w, socket_t, sock_h) + Box(socket_t, socket_w, sock_h))
+    return key + po.part - cross, wide
+
+
+def flared_opening(plane, length, width, wide, flare_h, skirt_h, travel=MX_TRAVEL, clear=0.3, corner=2.6, out_h=20.0):
+    """Cut-out for the flared key: follows the key's outside with clearance, and
+    keeps the skirt's full width below it for the whole travel."""
+    c = 2 * clear
+    return _profile_loft(plane, [
+        (skirt_h - travel - 0.5, length + c, wide + c, corner + clear),
+        (skirt_h, length + c, wide + c, corner + clear),
+        (flare_h, length + c, width + c, corner + clear),
+        (out_h, length + c, width + c, corner + clear)])
+
+
 def stem_key(plane, length, width, corner=2.6, skirt=8.6, wall=1.2, top_gap=0.25,
              socket_w=4.15, socket_t=1.35, taper_h=2.0, shrink=2.4, dish=0.45, top_over_plate=None):
     """Key that sits on an MX stem and clears the housing over the full 4 mm of
@@ -231,7 +290,9 @@ def save(name, parts):
 # ---------------------------------------------------------------------------
 STICK_D = 24.0
 STICK_L = 118.0
-PLATE_FRONT = 0.8    # switch plate top 0.8 mm in front of the axis: the key's skirt ends inside the tube wall
+PLATE_FRONT = 0.8    # switch plate top 0.8 mm in front of the axis
+KEY_FLARE = 0.45     # key sides flare 0.45 mm outward per mm downward below the tube surface (housing tapers at ~0.57)
+KEY_SKIRT_FROM_AXIS = 7.3   # skirt bottom, mm in front of the axis: ~2.5 mm below the tube surface at the key's edge
 
 
 def section(profile, a):
@@ -442,9 +503,11 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     elif key == "custom":
         kl, kw = key_size
         corner = min(2.6, kw / 2 - 1.0)
-        shell = key_well(shell, kplane, well_w=kw + 1.2, well_l=kl + 1.2, depth_out=14, corner_r=corner + 0.6,
-                         with_plate=not internals)
-        cap = stem_key(kplane, kl, kw, corner=corner, top_over_plate=R + proud - floor)
+        top_h = R + proud - floor                                   # key top above the plate
+        flare_h = math.sqrt(R * R - (kw / 2) ** 2) - floor          # tube surface at the key's edge
+        skirt_h = KEY_SKIRT_FROM_AXIS - floor
+        cap, wide = flared_key(kplane, kl, kw, top_h, flare_h, skirt_h, flare=KEY_FLARE, corner=corner)
+        shell = shell - flared_opening(kplane, kl, kw, wide, flare_h, skirt_h, corner=corner)
     elif key == "square":
         shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12)
         cap = keycap(cap_plane, units=1.0, height=CAP_TOTAL_H)
@@ -501,7 +564,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         for sx in (-1, 1):
             for sz in (-1, 1):
                 pz = btn_z + sz * 10.0           # beyond the switch's ends (it spans +/-7.8)
-                rib = Pos(sx * 8.7, -floor - 2.0, pz) * Box(1.4, 4.0, 1.6)            # in front of the plate
+                rib = Pos(sx * 9.1, -floor - 2.0, pz) * Box(1.0, 4.0, 1.6)            # in front of the plate, outside the key's path
                 post = Pos(sx * 8.2, -floor + plate_t + 5.0, pz) * Rot(0, 45, 0) * Box(1.6, 10.0, 1.6)  # diamond section: self-supporting
                 shell = shell + (rib & disk(0, L)) + (post & disk(0, L))
 
