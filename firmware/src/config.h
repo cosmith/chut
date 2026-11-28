@@ -23,11 +23,12 @@
 #define MIC_CHANNEL MIC_LEFT
 
 // ---------------------------------------------------------------------------
-// Shortcut held down while you talk. Default: Option+Shift+Cmd+V, the
-// ChatGPT Mac app's dictation shortcut ("hold to dictate").
+// Shortcut held down while you talk. Default: Ctrl+Option+Shift+Cmd+R, set
+// as the ChatGPT Mac app's dictation shortcut ("hold to dictate"). All four
+// modifiers, so no app has it bound to anything else.
 // ---------------------------------------------------------------------------
-#define HOTKEY_MODIFIERS  (KEYBOARD_MODIFIER_LEFTALT | KEYBOARD_MODIFIER_LEFTSHIFT | KEYBOARD_MODIFIER_LEFTGUI)
-#define HOTKEY_KEYCODE    HID_KEY_V
+#define HOTKEY_MODIFIERS  (KEYBOARD_MODIFIER_LEFTCTRL | KEYBOARD_MODIFIER_LEFTALT | KEYBOARD_MODIFIER_LEFTSHIFT | KEYBOARD_MODIFIER_LEFTGUI)
+#define HOTKEY_KEYCODE    HID_KEY_R
 
 // ---------------------------------------------------------------------------
 // Timing (milliseconds)

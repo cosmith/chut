@@ -108,7 +108,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
     <h1>PTT Mic</h1>
     <p class="lede">A 24 mm stick you hold under your lip. Press the purple key, speak softly, and your words are typed into whatever app is in front, Claude or Codex, through ChatGPT's dictation.</p>
     <ul class="specs" aria-label="Key figures">
-      <li>24 × 118 mm</li><li>48 kHz USB mic</li><li>1 MX switch</li><li>ICS-43434 mic</li><li>XIAO RP2350</li><li>⌥⇧⌘V held while you talk</li>
+      <li>24 × 118 mm</li><li>48 kHz USB mic</li><li>1 MX switch</li><li>ICS-43434 mic</li><li>XIAO RP2350</li><li>⌃⌥⇧⌘R held while you talk</li>
     </ul>
   </div>
   <img src="stick_hero.jpg" alt="Render of the dark grey stick lying on a desk, purple key on top, cable leaving the bottom end">
@@ -168,7 +168,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
       </g>
       <!-- lane labels -->
       <text class="t" x="0" y="60">Your thumb</text>
-      <text class="t" x="0" y="110">Shortcut ⌥⇧⌘V</text>
+      <text class="t" x="0" y="110">Shortcut ⌃⌥⇧⌘R</text>
       <text class="t" x="0" y="160">Audio to the Mac</text>
       <text class="t" x="0" y="212">LED</text>
       <text class="tsmall" x="0" y="290">Both panels share one scale: 1.5 px per millisecond.</text>
@@ -453,7 +453,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
       <tr><td>PTT Mic missing from Sound › Input</td><td>Firmware not running</td><td>Re-flash; check the onboard LED blinks before the Mac connects</td></tr>
       <tr><td>Meter flat even while holding the switch</td><td>Mic wiring, or SEL not grounded</td><td>Check BCLK on D6, LRCL on D7, DOUT on D8, SEL jumper</td></tr>
       <tr><td>Loud hiss or crackle</td><td>DOUT or BCLK joint touching a neighbour</td><td>Inspect the mic joints under a light; reflow</td></tr>
-      <tr><td>Audio works but nothing gets typed</td><td>ChatGPT shortcut differs, or wrong input</td><td>ChatGPT dictation shortcut must be ⌥⇧⌘V; select PTT Mic as its input</td></tr>
+      <tr><td>Audio works but nothing gets typed</td><td>ChatGPT shortcut differs, or wrong input</td><td>ChatGPT dictation shortcut must be ⌃⌥⇧⌘R; select PTT Mic as its input</td></tr>
       <tr><td>ChatGPT stays in hands-free mode</td><td>Two presses read as a double-tap</td><td>Tell me; the re-press guard (350 ms) can be raised</td></tr>
       <tr><td>LED never lights</td><td>LED in backwards, or resistor too large</td><td>Long leg goes to the resistor and D10</td></tr>
     </tbody>

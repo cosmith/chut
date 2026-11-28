@@ -6,7 +6,7 @@ The device shows up on the Mac as two things:
 - **A USB microphone:** 48 kHz, 16-bit, mono.
 - **A USB keyboard:** used only to hold the dictation shortcut.
 
-While the button is held, it holds **Option+Shift+Cmd+V** down (the ChatGPT Mac app's hold-to-dictate shortcut) and its audio is live. Otherwise it sends silence.
+While the button is held, it holds **Ctrl+Option+Shift+Cmd+R** down (set as the ChatGPT Mac app's hold-to-dictate shortcut) and its audio is live. Otherwise it sends silence.
 
 **Status:** builds cleanly but has not been tested on hardware yet.
 
@@ -61,7 +61,7 @@ Once the board is inside the shell, you can't reach BOOT. Instead, **hold the mi
 1. **Keyboard Setup Assistant:** macOS may open it the first time, because the mic is also a keyboard. Close it, or pick any layout. The shortcut works either way.
 2. **Input device:** in System Settings > Sound > Input, select **PTT Mic**. Alternatively, select it only inside the dictation app, if the app lets you.
 3. **Input volume:** start with the slider at about the middle, then adjust after a test recording.
-4. **ChatGPT:** keep its dictation shortcut set to **Option+Shift+Cmd+V**.
+4. **ChatGPT:** set its dictation shortcut to **Ctrl+Option+Shift+Cmd+R**. Don't use a shortcut another app already uses: ⌥⇧⌘V, for example, is Paste and Match Style in most apps.
 
 ## First tests
 
