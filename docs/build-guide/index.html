@@ -1,0 +1,465 @@
+<title>PTT Mic Build Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column like a workshop manual; figures run wider than the text, steps are real sequences. */
+:root{
+  --bg:#eceef2; --paper:#ffffff; --ink:#16171c; --muted:#5b5f6b; --rule:#d4d7df;
+  --accent:#5a3cf0; --accent-soft:#e7e2ff; --case:#3a3c43; --case-line:#24252b; --pcb:#1f3a2c;
+  --gnd:#3b3d45;
+  --w-3v:#d6453d; --w-bclk:#c99400; --w-lrcl:#2e9a5a; --w-dout:#2f74d6; --w-sw:#e07a22; --w-led:#5a3cf0;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111217; --paper:#1a1c23; --ink:#eceef3; --muted:#9ca1ae; --rule:#2d303a;
+  --accent:#9c88ff; --accent-soft:#2a2350; --case:#4a4d57; --case-line:#8a8e99; --pcb:#2f5a44;
+  --gnd:#c4c7d1;
+  --w-3v:#ff6b62; --w-bclk:#f0c23a; --w-lrcl:#4fc57e; --w-dout:#5c9cff; --w-sw:#ff9a4a; --w-led:#a996ff;
+  color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#111217; --paper:#1a1c23; --ink:#eceef3; --muted:#9ca1ae; --rule:#2d303a;
+  --accent:#9c88ff; --accent-soft:#2a2350; --case:#4a4d57; --case-line:#8a8e99; --pcb:#2f5a44;
+  --gnd:#c4c7d1;
+  --w-3v:#ff6b62; --w-bclk:#f0c23a; --w-lrcl:#4fc57e; --w-dout:#5c9cff; --w-sw:#ff9a4a; --w-led:#a996ff;
+  color-scheme:dark }
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
+.wrap{max-width:1020px;margin:0 auto;padding-block:40px 80px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex;flex-direction:column;gap:64px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1;letter-spacing:-0.01em}
+h1{font-size:clamp(2.6rem,6vw,4.2rem);font-weight:800}
+h2{font-size:1.75rem;font-weight:800}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0;max-width:66ch}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.15rem;color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:.9em}
+kbd{font-family:var(--mono);font-size:.85em;padding:1px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--paper)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.hero .text{display:flex;flex-direction:column;gap:18px;min-width:0}
+.hero img{width:100%;height:auto;border-radius:14px;display:block;background:var(--paper)}
+.specs{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:4px 0 0}
+.specs li{font-family:var(--mono);font-size:.8rem;padding:4px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--paper)}
+@media (max-width:760px){ .hero{grid-template-columns:1fr} }
+
+section{display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-direction:column;gap:8px}
+figure{margin:0;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+figure img{width:100%;height:auto;border-radius:8px;display:block}
+figcaption{font-size:.9rem;color:var(--muted);max-width:80ch}
+figcaption b{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}
+.scroll svg{min-width:720px}
+svg{display:block;width:100%;height:auto;max-width:100%}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+
+/* steps */
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start}
+ol.steps>li::before{content:counter(s);font-family:var(--display);font-weight:800;font-size:1.05rem;width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent)}
+ol.steps>li>div{display:flex;flex-direction:column;gap:4px;padding-top:4px}
+.phase{display:flex;flex-direction:column;gap:16px;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:24px}
+.phase .tag{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.check{border-left:3px solid var(--accent);padding:4px 0 4px 14px;color:var(--ink)}
+
+/* tables */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:520px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--rule)}
+thead th{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:8px}
+
+/* svg text and strokes, themed */
+.t{fill:var(--ink);font-family:var(--body);font-size:13px}
+.tm{fill:var(--muted);font-family:var(--body);font-size:12px}
+.tmono{fill:var(--ink);font-family:var(--mono);font-size:12px}
+.tsmall{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.lead{stroke:var(--muted);stroke-width:1;fill:none}
+.grid{stroke:var(--rule);stroke-width:1;fill:none}
+.case{fill:var(--case);stroke:var(--case-line);stroke-width:1.5}
+.casefill{fill:var(--case)}
+.inner{fill:var(--paper);stroke:none}
+.pcb{fill:var(--pcb)}
+.metal{fill:#9aa0aa}
+.key{fill:var(--accent)}
+.blk{fill:#16171c}
+.wire{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pad{fill:#c9a24a}
+.padoff{fill:var(--rule)}
+.out{fill:none;stroke:var(--ink);stroke-width:1.5}
+.note{font-size:.9rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="text">
+    <span class="eyebrow">Build guide · design v22 · firmware with LED on D10</span>
+    <h1>PTT Mic</h1>
+    <p class="lede">A 24 mm stick you hold under your lip. Press the purple key, speak softly, and your words are typed into whatever app is in front, Claude or Codex, through ChatGPT's dictation.</p>
+    <ul class="specs" aria-label="Key figures">
+      <li>24 × 118 mm</li><li>48 kHz USB mic</li><li>1 MX switch</li><li>ICS-43434 mic</li><li>XIAO RP2350</li><li>⌥⇧⌘V held while you talk</li>
+    </ul>
+  </div>
+  <img src="stick_hero.jpg" alt="Render of the dark grey stick lying on a desk, purple key on top, cable leaving the bottom end">
+</header>
+
+<section>
+  <div class="head">
+    <span class="eyebrow">How it works</span>
+    <h2>What happens when you press the key</h2>
+    <p>The stick is two USB devices in one: a microphone, and a keyboard that only ever holds down one shortcut. ChatGPT's Mac app listens for that shortcut, records while it is held, and types the text into the focused app. The firmware times the edges so the switch click and your last word come out right.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1010 300" role="img" aria-label="Timeline of a press: the shortcut goes down 5 ms after the press, audio fades in from 35 to 45 ms; after release audio stays live for 250 ms, fades out over 20 ms, and the shortcut is released 305 ms after the release.">
+      <!-- panel A: press, 0..120 ms at 1.5 px/ms; panel B: release-40..+340 ms at 1.5 px/ms -->
+      <g transform="translate(140,0)">
+        <text class="tsmall" x="0" y="22">press</text>
+        <text class="tsmall" x="252" y="22" text-anchor="end">+120 ms</text>
+        <line class="grid" x1="0" y1="32" x2="0" y2="262"/>
+        <line class="grid" x1="7.5" y1="32" x2="7.5" y2="262" stroke-dasharray="2 3"/>
+        <line class="grid" x1="52.5" y1="32" x2="52.5" y2="262" stroke-dasharray="2 3"/>
+        <line class="grid" x1="67.5" y1="32" x2="67.5" y2="262" stroke-dasharray="2 3"/>
+        <!-- thumb -->
+        <rect x="0" y="44" width="180" height="22" rx="3" fill="var(--ink)" opacity=".85"/>
+        <!-- shortcut -->
+        <rect x="7.5" y="94" width="172.5" height="22" rx="3" fill="var(--accent)"/>
+        <!-- audio: muted 0..35, ramp 35..45, live after -->
+        <line x1="0" y1="166" x2="52.5" y2="166" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 3"/>
+        <polygon points="52.5,166 67.5,144 180,144 180,166" fill="var(--w-lrcl)" opacity=".85"/>
+        <!-- LED -->
+        <rect x="7.5" y="196" width="172.5" height="22" rx="3" fill="var(--w-led)" opacity=".55"/>
+        <text class="tsmall" x="9" y="240">5 ms debounce</text>
+        <text class="tsmall" x="54" y="254">35–45 ms fade in</text>
+      </g>
+      <!-- break -->
+      <g transform="translate(330,0)">
+        <text class="tm" x="35" y="212" text-anchor="middle">you speak</text>
+        <path class="lead" d="M10 44 l10 22 M24 44 l10 22" />
+        <path class="lead" d="M10 94 l10 22 M24 94 l10 22" />
+      </g>
+      <g transform="translate(400,0)">
+        <!-- release at x=60 (40 ms before is the panel start) -->
+        <text class="tsmall" x="60" y="22" text-anchor="middle">release</text>
+        <text class="tsmall" x="570" y="22" text-anchor="end">+340 ms</text>
+        <line class="grid" x1="60" y1="32" x2="60" y2="262"/>
+        <line class="grid" x1="442.5" y1="32" x2="442.5" y2="262" stroke-dasharray="2 3"/>
+        <line class="grid" x1="472.5" y1="32" x2="472.5" y2="262" stroke-dasharray="2 3"/>
+        <line class="grid" x1="517.5" y1="32" x2="517.5" y2="262" stroke-dasharray="2 3"/>
+        <rect x="0" y="44" width="60" height="22" rx="3" fill="var(--ink)" opacity=".85"/>
+        <rect x="0" y="94" width="517.5" height="22" rx="3" fill="var(--accent)"/>
+        <polygon points="0,166 0,144 442.5,144 472.5,166" fill="var(--w-lrcl)" opacity=".85"/>
+        <line x1="472.5" y1="166" x2="570" y2="166" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 3"/>
+        <rect x="0" y="196" width="517.5" height="22" rx="3" fill="var(--w-led)" opacity=".55"/>
+        <text class="tsmall" x="66" y="240">250 ms tail: your last word isn't cut</text>
+        <text class="tsmall" x="440" y="254" text-anchor="end">fade out</text>
+        <text class="tsmall" x="522" y="240">key up</text>
+      </g>
+      <!-- lane labels -->
+      <text class="t" x="0" y="60">Your thumb</text>
+      <text class="t" x="0" y="110">Shortcut ⌥⇧⌘V</text>
+      <text class="t" x="0" y="160">Audio to the Mac</text>
+      <text class="t" x="0" y="212">LED</text>
+      <text class="tsmall" x="0" y="290">Both panels share one scale: 1.5 px per millisecond.</text>
+    </svg>
+    </div>
+    <figcaption><b>One utterance, to scale at both ends.</b> Audio stays silent for 35 ms after the press, so the switch click is never recorded, and stays live for 250 ms after release. The shortcut is let go only after the fade, so ChatGPT stops recording last. A new press within 350 ms of key-up waits, so two quick taps can't trigger ChatGPT's double-tap hands-free mode.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="head">
+    <span class="eyebrow">Inside</span>
+    <h2>Where everything sits</h2>
+    <p>Everything lines up along the tube. The cable is captive: its plug stays inside, plugged into the board, and the plug housing rests on a solid block so a tug on the cable never reaches the USB socket.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 960 360" role="img" aria-label="Side view of the stick to scale: cable boot at 0 mm, plug housing 8 to 26 mm, XIAO board 27 to 48 mm, screw at 52 mm, key and switch 64 to 88 mm, LED at 97 mm, screw at 104 mm, mic board at 113 mm under the grille at 118 mm.">
+      <!-- scale: x = 110 + z*6.6 ; centre line y = 190 ; front (key side) up -->
+      <!-- tube -->
+      <path class="case" d="M120 111 L874 111 L889 124 L889 256 L874 269 L120 269 L110 259 L110 121 Z"/>
+      <path class="inner" d="M123 124 L876 124 L876 256 L123 256 Z"/>
+      <!-- cable and boot -->
+      <path d="M50 190 L110 190" stroke="#16171c" stroke-width="8" stroke-linecap="round"/>
+      <path class="blk" d="M51 180 L110 175 L110 205 L51 200 Z"/>
+      <!-- cable block -->
+      <rect x="123" y="124" width="39" height="132" fill="var(--case)" opacity=".55"/>
+      <!-- plug housing + tongue -->
+      <rect class="blk" x="162" y="169" width="119" height="43" rx="6"/>
+      <rect class="metal" x="281" y="178" width="44" height="17" rx="2"/>
+      <!-- XIAO board (receptacle + pcb + mcu) -->
+      <rect class="metal" x="281" y="174" width="48" height="21" rx="2" opacity=".6"/>
+      <rect class="pcb" x="288" y="186" width="139" height="7"/>
+      <rect class="blk" x="350" y="180" width="46" height="6"/>
+      <!-- screw 1 -->
+      <rect x="450" y="190" width="5" height="79" fill="#b8902e"/>
+      <circle cx="453" cy="269" r="6" class="metal"/>
+      <!-- switch plate, switch, key -->
+      <rect x="558" y="163" width="119" height="10" fill="var(--case)" opacity=".7"/>
+      <rect class="blk" x="561" y="173" width="92" height="44"/>
+      <path class="blk" d="M561 163 L653 163 L638 119 L576 119 Z"/>
+      <rect class="key" x="532" y="86" width="158" height="40" rx="8"/>
+      <rect class="key" x="532" y="111" width="158" height="23" opacity=".75"/>
+      <!-- LED -->
+      <rect x="745" y="111" width="18" height="30" fill="#f2efff" stroke="var(--accent)" stroke-width="1.5"/>
+      <circle cx="754" cy="108" r="5" fill="var(--accent)" opacity=".7"/>
+      <!-- screw 2 -->
+      <rect x="794" y="190" width="5" height="79" fill="#b8902e"/>
+      <circle cx="797" cy="269" r="6" class="metal"/>
+      <!-- mic board + foam + grille -->
+      <rect class="pcb" x="855" y="148" width="11" height="84"/>
+      <rect x="866" y="134" width="10" height="112" fill="#0d0d10"/>
+      <g stroke="var(--paper)" stroke-width="2">
+        <line x1="879" y1="138" x2="886" y2="148"/><line x1="879" y1="158" x2="886" y2="168"/><line x1="879" y1="178" x2="886" y2="188"/>
+        <line x1="879" y1="198" x2="886" y2="208"/><line x1="879" y1="218" x2="886" y2="228"/>
+      </g>
+      <!-- wires -->
+      <path class="wire" stroke="var(--w-sw)" d="M420 186 C470 150, 520 230, 600 217"/>
+      <path class="wire" stroke="var(--w-led)" d="M420 186 C520 130, 650 240, 754 141"/>
+      <path class="wire" stroke="var(--w-dout)" d="M420 192 C560 250, 760 250, 855 200"/>
+      <path class="wire" stroke="var(--w-3v)" d="M420 190 C560 246, 760 244, 855 192" opacity=".9"/>
+      <!-- labels top -->
+      <g>
+        <line class="lead" x1="80" y1="176" x2="80" y2="60"/><text class="t" x="80" y="52" text-anchor="middle">Strain-relief boot</text>
+        <line class="lead" x1="220" y1="169" x2="220" y2="78"/><text class="t" x="220" y="70" text-anchor="middle">Captive plug</text>
+        <line class="lead" x1="360" y1="180" x2="360" y2="44"/><text class="t" x="360" y="36" text-anchor="middle">XIAO RP2350</text>
+        <line class="lead" x1="611" y1="86" x2="611" y2="44"/><text class="t" x="611" y="36" text-anchor="middle">Key on MX switch</text>
+        <line class="lead" x1="754" y1="100" x2="754" y2="70"/><text class="t" x="754" y="62" text-anchor="middle">LED window</text>
+        <line class="lead" x1="871" y1="134" x2="900" y2="44"/><text class="t" x="900" y="36" text-anchor="middle">Mic + foam</text>
+      </g>
+      <!-- labels bottom -->
+      <g>
+        <line class="lead" x1="142" y1="256" x2="142" y2="300"/><text class="tm" x="142" y="316" text-anchor="middle">cable stop</text>
+        <line class="lead" x1="453" y1="275" x2="453" y2="300"/><text class="tm" x="453" y="316" text-anchor="middle">M2 screw (optional)</text>
+        <line class="lead" x1="617" y1="173" x2="640" y2="300"/><text class="tm" x="640" y="316" text-anchor="middle">switch plate</text>
+        <line class="lead" x1="797" y1="275" x2="797" y2="300"/><text class="tm" x="797" y="316" text-anchor="middle">M2 screw</text>
+        <line class="lead" x1="883" y1="250" x2="900" y2="300"/><text class="tm" x="910" y="316" text-anchor="middle">grille slits</text>
+      </g>
+      <!-- scale bar -->
+      <g>
+        <line class="grid" x1="110" y1="340" x2="889" y2="340"/>
+        <g class="tsmall">
+          <line class="grid" x1="110" y1="335" x2="110" y2="345"/><text class="tsmall" x="110" y="356" text-anchor="middle">0</text>
+          <line class="grid" x1="242" y1="335" x2="242" y2="345"/><text class="tsmall" x="242" y="356" text-anchor="middle">20</text>
+          <line class="grid" x1="374" y1="335" x2="374" y2="345"/><text class="tsmall" x="374" y="356" text-anchor="middle">40</text>
+          <line class="grid" x1="506" y1="335" x2="506" y2="345"/><text class="tsmall" x="506" y="356" text-anchor="middle">60</text>
+          <line class="grid" x1="638" y1="335" x2="638" y2="345"/><text class="tsmall" x="638" y="356" text-anchor="middle">80</text>
+          <line class="grid" x1="770" y1="335" x2="770" y2="345"/><text class="tsmall" x="770" y="356" text-anchor="middle">100</text>
+          <line class="grid" x1="889" y1="335" x2="889" y2="345"/><text class="tsmall" x="889" y="356" text-anchor="middle">118 mm</text>
+        </g>
+      </g>
+    </svg>
+    </div>
+    <figcaption><b>Side view, to scale, key side up.</b> Wires run from the board to the switch, LED and mic along the sides of the tube. The two halves split along the length and snap together with a tongue and groove; the screws are optional extra clamping.</figcaption>
+  </figure>
+  <div class="pair">
+    <figure>
+      <img src="open.jpg" alt="Render of the stick opened: the front half as a tray holding the plug, board, switch, LED and mic, with the back half beside it">
+      <figcaption><b>Opened.</b> The front half holds the switch plate and LED; the board slides onto rails in the back half.</figcaption>
+    </figure>
+    <figure>
+      <img src="exploded.jpg" alt="Exploded render: back half on top, board and plug, switch and plate, front half, cable boot">
+      <figcaption><b>Exploded.</b> From the top: back half, board with captive plug, switch on its plate, front half, boot.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="head">
+    <span class="eyebrow">Wiring</span>
+    <h2>Nine wires, cut to their final length</h2>
+    <p>Cut every wire to the length below before soldering. They are sized for the stick, so the wiring you test on the bench goes straight into the shell. Use 28–30 AWG silicone wire.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 960 470" role="img" aria-label="Wiring diagram. XIAO 3V3 to mic 3V; GND to mic GND, switch pin 2 and LED short leg; D6 to mic BCLK; D7 to mic LRCL; D8 to mic DOUT; D9 to switch pin 1; D10 through a resistor to the LED long leg. Mic SEL is bridged to GND on the mic board.">
+      <!-- XIAO pad map, top view, USB-C up -->
+      <g transform="translate(20,40)">
+        <text class="tm" x="100" y="-14" text-anchor="middle">XIAO, top view</text>
+        <rect x="70" y="-6" width="60" height="18" rx="3" class="metal"/>
+        <text class="tsmall" x="100" y="7" text-anchor="middle" style="fill:#16171c">USB-C</text>
+        <rect x="20" y="10" width="160" height="300" rx="14" class="pcb"/>
+        <!-- left pads D0..D6, right 5V GND 3V3 D10 D9 D8 D7 -->
+        <g class="tmono">
+          <rect x="14" y="34" width="22" height="18" rx="3" class="padoff"/><text class="tsmall" x="44" y="47">D0</text>
+          <rect x="14" y="74" width="22" height="18" rx="3" class="padoff"/><text class="tsmall" x="44" y="87">D1</text>
+          <rect x="14" y="114" width="22" height="18" rx="3" class="padoff"/><text class="tsmall" x="44" y="127">D2</text>
+          <rect x="14" y="154" width="22" height="18" rx="3" class="padoff"/><text class="tsmall" x="44" y="167">D3</text>
+          <rect x="14" y="194" width="22" height="18" rx="3" class="padoff"/><text class="tsmall" x="44" y="207">D4</text>
+          <rect x="14" y="234" width="22" height="18" rx="3" class="padoff"/><text class="tsmall" x="44" y="247">D5</text>
+          <rect x="14" y="274" width="22" height="18" rx="3" style="fill:var(--w-bclk)"/><text class="tmono" x="44" y="287" style="fill:#f4f5f7">D6</text>
+          <rect x="164" y="34" width="22" height="18" rx="3" class="padoff"/><text class="tsmall" x="156" y="47" text-anchor="end">5V</text>
+          <rect x="164" y="74" width="22" height="18" rx="3" style="fill:var(--gnd)"/><text class="tmono" x="156" y="87" text-anchor="end" style="fill:#f4f5f7">GND</text>
+          <rect x="164" y="114" width="22" height="18" rx="3" style="fill:var(--w-3v)"/><text class="tmono" x="156" y="127" text-anchor="end" style="fill:#f4f5f7">3V3</text>
+          <rect x="164" y="154" width="22" height="18" rx="3" style="fill:var(--w-led)"/><text class="tmono" x="156" y="167" text-anchor="end" style="fill:#f4f5f7">D10</text>
+          <rect x="164" y="194" width="22" height="18" rx="3" style="fill:var(--w-sw)"/><text class="tmono" x="156" y="207" text-anchor="end" style="fill:#f4f5f7">D9</text>
+          <rect x="164" y="234" width="22" height="18" rx="3" style="fill:var(--w-dout)"/><text class="tmono" x="156" y="247" text-anchor="end" style="fill:#f4f5f7">D8</text>
+          <rect x="164" y="274" width="22" height="18" rx="3" style="fill:var(--w-lrcl)"/><text class="tmono" x="156" y="287" text-anchor="end" style="fill:#f4f5f7">D7</text>
+        </g>
+        <text class="tsmall" x="100" y="340" text-anchor="middle">used pads in colour</text>
+      </g>
+
+      <!-- netlist: XIAO pad (left) to part pin (right), straight runs -->
+      <g transform="translate(280,0)">
+        <text class="tm" x="0" y="26">XIAO pad</text>
+        <text class="tm" x="560" y="26" text-anchor="end">Part pin</text>
+        <!-- rows -->
+        <g>
+          <!-- mic group box -->
+          <rect x="420" y="38" width="160" height="232" rx="10" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
+          <text class="t" x="500" y="58" text-anchor="middle" style="font-weight:600">Mic breakout</text>
+          <!-- switch group box -->
+          <rect x="420" y="284" width="160" height="78" rx="10" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
+          <text class="t" x="500" y="302" text-anchor="middle" style="font-weight:600">Switch</text>
+          <!-- LED group box -->
+          <rect x="420" y="376" width="160" height="80" rx="10" fill="none" stroke="var(--rule)" stroke-width="1.5"/>
+          <text class="t" x="500" y="394" text-anchor="middle" style="font-weight:600">3 mm LED</text>
+        </g>
+        <!-- row helper: y values 84,118,152,186,220 (mic), 326,350 (switch), 418,442 (LED) -->
+        <g class="tmono">
+          <text class="tmono" x="0" y="88">3V3</text>
+          <line class="wire" stroke="var(--w-3v)" x1="52" y1="84" x2="440" y2="84"/>
+          <text class="tmono" x="450" y="88">3V</text><text class="tsmall" x="560" y="88" text-anchor="end">85 mm</text>
+
+          <text class="tmono" x="0" y="122">GND</text>
+          <line class="wire" stroke="var(--gnd)" x1="52" y1="118" x2="440" y2="118"/>
+          <text class="tmono" x="450" y="122">GND</text><text class="tsmall" x="560" y="122" text-anchor="end">85 mm</text>
+
+          <text class="tmono" x="0" y="156">D6</text>
+          <line class="wire" stroke="var(--w-bclk)" x1="52" y1="152" x2="440" y2="152"/>
+          <text class="tmono" x="450" y="156">BCLK</text><text class="tsmall" x="560" y="156" text-anchor="end">85 mm</text>
+
+          <text class="tmono" x="0" y="190">D7</text>
+          <line class="wire" stroke="var(--w-lrcl)" x1="52" y1="186" x2="440" y2="186"/>
+          <text class="tmono" x="450" y="190">LRCL</text><text class="tsmall" x="560" y="190" text-anchor="end">85 mm</text>
+
+          <text class="tmono" x="0" y="224">D8</text>
+          <line class="wire" stroke="var(--w-dout)" x1="52" y1="220" x2="440" y2="220"/>
+          <text class="tmono" x="450" y="224">DOUT</text><text class="tsmall" x="560" y="224" text-anchor="end">85 mm</text>
+
+          <!-- SEL jumper -->
+          <text class="tmono" x="450" y="256">SEL</text>
+          <path class="wire" stroke="var(--gnd)" d="M445 252 C 405 248, 405 124, 440 120" stroke-dasharray="4 3"/>
+          <text class="tsmall" x="398" y="246" text-anchor="end">jumper SEL→GND</text>
+
+          <text class="tmono" x="0" y="330">D9</text>
+          <line class="wire" stroke="var(--w-sw)" x1="52" y1="326" x2="440" y2="326"/>
+          <text class="tmono" x="450" y="330">pin 1</text><text class="tsmall" x="560" y="330" text-anchor="end">55 mm</text>
+
+          <text class="tmono" x="0" y="354">GND</text>
+          <line class="wire" stroke="var(--gnd)" x1="52" y1="350" x2="440" y2="350"/>
+          <text class="tmono" x="450" y="354">pin 2</text><text class="tsmall" x="560" y="354" text-anchor="end">55 mm</text>
+
+          <text class="tmono" x="0" y="422">D10</text>
+          <line class="wire" stroke="var(--w-led)" x1="52" y1="418" x2="300" y2="418"/>
+          <rect x="300" y="410" width="54" height="16" rx="3" fill="var(--paper)" stroke="var(--w-led)" stroke-width="2"/>
+          <text class="tsmall" x="327" y="422" text-anchor="middle">100 Ω</text>
+          <line class="wire" stroke="var(--w-led)" x1="354" y1="418" x2="440" y2="418"/>
+          <text class="tmono" x="450" y="422">+ long</text><text class="tsmall" x="560" y="422" text-anchor="end">70 mm</text>
+
+          <text class="tmono" x="0" y="446">GND</text>
+          <line class="wire" stroke="var(--gnd)" x1="52" y1="442" x2="440" y2="442"/>
+          <text class="tmono" x="450" y="446">− short</text><text class="tsmall" x="560" y="446" text-anchor="end">70 mm</text>
+        </g>
+        <text class="tsmall" x="52" y="280">The three GND wires share the one GND pad: twist and tin them together first.</text>
+      </g>
+    </svg>
+    </div>
+    <figcaption><b>Wiring, pad by pad.</b> Match the mic wires by the labels printed on the breakout, not by position. The resistor is 100 Ω for a white, blue or purple LED and 220 Ω for red, yellow or green; put it close to the LED under heat-shrink. The switch has no polarity. Solder only on the XIAO's top side: its flat underside rests on the rails.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="head">
+    <span class="eyebrow">Build</span>
+    <h2>Three phases, each ending in a check</h2>
+    <p>Test everything on the bench before it goes in the shell, while every joint is still easy to reach.</p>
+  </div>
+
+  <div class="phase">
+    <span class="tag">Phase 1 · Bench test</span>
+    <h3>Get it dictating on the desk</h3>
+    <ol class="steps">
+      <li><div><b>Flash before soldering.</b> Hold <kbd>BOOT</kbd> on the XIAO and plug it into the Mac. Copy <code>firmware/release/ptt_mic.uf2</code> onto the <b>RP2350</b> drive that appears. The board reboots.</div></li>
+      <li><div><b>Check it appears.</b> Close the Keyboard Setup Assistant if macOS opens it. In System Settings › Sound › Input, <b>PTT Mic</b> should be listed. Unplug.</div></li>
+      <li><div><b>Solder the mic board.</b> Five wires plus the SEL-to-GND jumper, from the side with the pin labels. Keep the joints flat.</div></li>
+      <li><div><b>Solder the XIAO, switch and LED.</b> Top-side pads only. Resistor in the LED's long-leg wire, under heat-shrink.</div></li>
+      <li><div><b>Record a test.</b> QuickTime Player › New Audio Recording, input PTT Mic. The meter stays flat until you hold the switch, then moves when you speak softly about 2 cm from the mic's hole.</div></li>
+      <li><div><b>Dictate.</b> Focus any text field, hold the switch, speak, release. ChatGPT types the text in.</div></li>
+    </ol>
+    <p class="check">Passes when: silent when released, no click at the start of a recording, last word not cut, LED lit while held, text appears in the focused app.</p>
+  </div>
+
+  <div class="phase">
+    <span class="tag">Phase 2 · Measure</span>
+    <h3>Eight readings for the next CAD revision</h3>
+    <p class="note">These aren't published anywhere. With them, the key, plate and plug pocket fit the real parts.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Measure</th><th>How</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td>Switch stem height above the housing</td><td>Calipers, switch unpressed</td><td>Key socket depth</td></tr>
+        <tr><td>Switch housing top width</td><td>Across its flat top face</td><td>Key hollow size</td></tr>
+        <tr><td>Switch housing height above the plate</td><td>Clip ledge to housing top</td><td>Plate depth in the tube</td></tr>
+        <tr><td>Plug housing on your cable</td><td>Width × thickness × length of the plastic</td><td>Plug pocket, cable stop</td></tr>
+        <tr><td>XIAO total thickness</td><td>Board plus USB socket, thickest point</td><td>Board rails</td></tr>
+        <tr><td>Fit test T2</td><td>Which socket, 1–4, grips the stem?</td><td>Key socket size</td></tr>
+        <tr><td>Fit test T3</td><td>Which hole does the switch click into firmly?</td><td>Plate hole</td></tr>
+        <tr><td>Fit test T4</td><td>Does the snap click? Too stiff or too loose?</td><td>Snap bumps</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="phase">
+    <span class="tag">Phase 3 · Assemble</span>
+    <h3>Into the shell</h3>
+    <ol class="steps">
+      <li><div><b>Inserts, if you use screws.</b> Press the two M2 heat-set inserts into the front-half bosses, iron at 180–190 °C for PLA.</div></li>
+      <li><div><b>Switch into plate.</b> Click it in from the side the key goes on.</div></li>
+      <li><div><b>Front half.</b> Drop the plate onto its four ribs, key side out. Push the LED into its window from inside, with a dab of hot glue.</div></li>
+      <li><div><b>Mic.</b> Foam disc into the top pocket, then the mic board on its shelf with the sound hole toward the grille.</div></li>
+      <li><div><b>Cable.</b> Through the boot and the bottom hole, plug into the XIAO. The plug housing rests on the cable stop.</div></li>
+      <li><div><b>Board.</b> Lay the XIAO on the rails in the back half, components facing the front half. Route the wires along the sides; tape them down with Kapton if they spring up.</div></li>
+      <li><div><b>Close.</b> Line the tongue up with the groove and press until it clicks. Add the two M2 screws from the back if you want.</div></li>
+      <li><div><b>Key.</b> Press it onto the switch stem from outside.</div></li>
+    </ol>
+    <p class="check">Passes when: the phase 1 tests all pass again with the stick closed.</p>
+  </div>
+</section>
+
+<section>
+  <div class="head">
+    <span class="eyebrow">If something's off</span>
+    <h2>Symptoms and likely causes</h2>
+  </div>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>You see</th><th>Likely cause</th><th>Try</th></tr></thead>
+    <tbody>
+      <tr><td>No RP2350 drive when plugging in</td><td>BOOT not held, or a charge-only cable</td><td>Hold BOOT before the cable goes in; try a data cable</td></tr>
+      <tr><td>PTT Mic missing from Sound › Input</td><td>Firmware not running</td><td>Re-flash; check the onboard LED blinks before the Mac connects</td></tr>
+      <tr><td>Meter flat even while holding the switch</td><td>Mic wiring, or SEL not grounded</td><td>Check BCLK on D6, LRCL on D7, DOUT on D8, SEL jumper</td></tr>
+      <tr><td>Loud hiss or crackle</td><td>DOUT or BCLK joint touching a neighbour</td><td>Inspect the mic joints under a light; reflow</td></tr>
+      <tr><td>Audio works but nothing gets typed</td><td>ChatGPT shortcut differs, or wrong input</td><td>ChatGPT dictation shortcut must be ⌥⇧⌘V; select PTT Mic as its input</td></tr>
+      <tr><td>ChatGPT stays in hands-free mode</td><td>Two presses read as a double-tap</td><td>Tell me; the re-press guard (350 ms) can be raised</td></tr>
+      <tr><td>LED never lights</td><td>LED in backwards, or resistor too large</td><td>Long leg goes to the resistor and D10</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Updating the firmware once the stick is closed: hold the key while plugging in the cable for about half a second. The RP2350 drive appears; copy the new <code>.uf2</code> onto it.</p>
+</section>
+
+</div>
