@@ -64,7 +64,7 @@ Do **not** snap the switch into a plate yet; that comes in phase 3.
    - Hold the switch and speak softly about 2 cm from the mic's hole. The level moves.
    - Record a few seconds and play it back. There should be no click at the start, and your last word shouldn't be cut.
 2. **LED:** it lights while you hold the switch.
-3. **Dictation:** focus a text field, hold the switch and speak. ChatGPT's dictation (⌃⌥⇧⌘R) should type what you said.
+3. **Dictation:** focus a text field, hold the switch and speak. ChatGPT's dictation (⌃⌥⇧⌘B) should type what you said.
 4. **Volume:** if the sound is too quiet or too loud, adjust the input volume slider in System Settings > Sound.
 
 **If something doesn't work, send me:**
