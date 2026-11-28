@@ -162,21 +162,26 @@ def flared_key(plane, length, width, top_h, flare_h, skirt_h, flare=0.45, corner
     start to flare, at the tube surface), skirt_h (bottom of the skirt)."""
     wide = width + 2 * flare * (flare_h - skirt_h)
     wn = wall * math.sqrt(1 + flare * flare)                  # wall measured across, on the flared part
+    # Visible part: one gentle keycap taper from the tube surface to the top
+    # (as in v16-v19); below the surface, the hidden flare.
     outer = _profile_loft(plane, [
         (skirt_h, length, wide, corner),
         (flare_h, length, width, corner),
-        (top_h - taper_h, length, width, corner),
         (top_h, length - shrink, width - shrink, corner - 0.6)])
     ceiling = top_h - wall
-    k = (ceiling - (top_h - taper_h)) / taper_h
+    k = (ceiling - flare_h) / (top_h - flare_h)
     inner = _profile_loft(plane, [
         (skirt_h - 0.5, length - 2 * wall, wide - 2 * wn + 2 * flare * 0.5, corner - 1.2),
         (flare_h, length - 2 * wall, width - 2 * wall, corner - 1.2),
-        (top_h - taper_h, length - 2 * wall, width - 2 * wall, corner - 1.2),
         (ceiling, length - 2 * wall - shrink * k, width - 2 * wall - shrink * k, max(corner - 1.6, 0.6))])
     key = outer - inner
     dish_r = 30.0
     key = key - (plane.location * Pos(0, 0, top_h + dish_r - dish) * Rot(0, 90, 0) * Cylinder(dish_r, length + 10))
+    try:   # soften the top edge (a chamfer; a fillet here tessellates badly)
+        n = plane.z_dir
+        key = chamfer_fn(key.edges().filter_by(lambda e: (e.center() - plane.origin).dot(n) > top_h - dish - 0.6), length=0.5)
+    except Exception:
+        pass
     post_h = ceiling - (MX_SHOULDER_TOP + 0.1)
     with BuildPart() as po:
         with BuildSketch(plane.offset(MX_SHOULDER_TOP + 0.1)):
