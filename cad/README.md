@@ -40,6 +40,7 @@ The key is a custom part to be 3D printed, with an MX stem socket underneath (no
 | `render.py` | Blender (Cycles) scene: materials, labels, lighting, cameras |
 | `preview.sh <label>` | Rebuilds the model, renders low-res previews, and saves a contact sheet as the next version in `renders/history/` |
 | `render_all.sh <label>` | Full-quality renders, denoised and archived |
+| `render_readme.py` | The images in the main README, written to `docs/images/`. Run it with `blender -b --python cad/render_readme.py`, and add `-- preview` for quick low-resolution versions. |
 | `renders/history/` | One contact sheet per design iteration |
 
 Requirements: `pip install build123d`, Blender 4.0 or later, and `opencv-python-headless` for denoising the full-quality renders.
