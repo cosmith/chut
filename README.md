@@ -1,8 +1,10 @@
-# PTT mic
+# Sotto
 
-![The PTT mic lying on a desk, with its grille end and purple key facing the camera](docs/images/hero.jpg)
+![Sotto lying on a desk, with its grille end and purple key facing the camera](docs/images/hero.jpg)
 
-PTT mic is a small handheld USB microphone for dictating to AI agents on a Mac, at a very low voice, in an open office. You pick it up from the desk and rest its top end just under your lower lip. Then you hold the purple key while you speak. When you let go, the words you said are typed into whichever app has focus, e.g., the Claude desktop app or Codex.
+Sotto is a small handheld USB microphone for dictating to AI agents on a Mac, at a very low voice, in an open office. You pick it up from the desk and rest its top end just under your lower lip. Then you hold the purple key while you speak. When you let go, the words you said are typed into whichever app has focus, e.g., the Claude desktop app or Codex.
+
+The name comes from "sotto voce", which is Italian for speaking in a low voice.
 
 The microphone is built from parts you can buy off the shelf and a 3D-printed shell, so there's no custom circuit board. As of late November 2026, the parts have arrived and the shell is ready for a test print. The firmware builds, but it hasn't run on the board yet.
 
@@ -73,7 +75,7 @@ The full steps are in [BUILD.md](BUILD.md), which splits the build into a bench 
 3. Print the parts in `print/`, starting with the small test pieces that check how the key and the switch plate fit.
 4. Assemble the shell as described in phase 3 of `BUILD.md`.
 
-Before the first use, select PTT Mic as the input device in System Settings > Sound. In the ChatGPT Mac app, set the dictation shortcut to Option+Shift+Cmd+V. macOS may open the Keyboard Setup Assistant the first time, because the microphone is also a keyboard. You can close it.
+Before the first use, select the microphone as the input device in System Settings > Sound, where the firmware still lists it as PTT Mic. In the ChatGPT Mac app, set the dictation shortcut to Option+Shift+Cmd+V. macOS may open the Keyboard Setup Assistant the first time, because the microphone is also a keyboard. You can close it.
 
 Once the board is inside the shell, you can't reach its BOOT button. To update the firmware, hold the key while you plug in the cable, and the RP2350 drive appears again.
 

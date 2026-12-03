@@ -1,4 +1,4 @@
-# Building the PTT mic
+# Building Sotto
 
 Three phases, with a working check at the end of each:
 

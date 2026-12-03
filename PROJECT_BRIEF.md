@@ -1,6 +1,6 @@
-# Push-to-talk USB mic: project brief
+# Sotto: project brief
 
-A tiny handheld USB microphone for talking softly to AI agents (the Claude desktop app on a Mac) in an open office. You pick it up from the desk, rest its top just under your lower lip, hold a thumb button while you speak, and put it back down.
+Sotto is a tiny handheld USB microphone for talking softly to AI agents (the Claude desktop app on a Mac) in an open office. You pick it up from the desk, rest its top just under your lower lip, hold a thumb button while you speak, and put it back down. The name comes from "sotto voce", which is Italian for speaking in a low voice.
 
 Built from off-the-shelf parts and a 3D-printed shell. No custom PCB for now.
 

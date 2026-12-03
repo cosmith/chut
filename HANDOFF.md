@@ -1,4 +1,4 @@
-# Handoff: debug the PTT mic locally
+# Handoff: debug Sotto locally
 
 This brief is for a new Claude Code session on the Mac, with the board plugged in. Paste the prompt at the bottom into that session.
 
@@ -132,4 +132,4 @@ Send them back to the CAD session, or note them in `PROJECT_BRIEF.md`.
 
 ## Prompt to paste into the new session
 
-> I'm building a push-to-talk USB mic: XIAO RP2350 + ICS-43434 I2S mic + one MX switch + LED. Read `HANDOFF.md`, `BUILD.md` and `firmware/README.md` first. The firmware in `firmware/` has never run on hardware; I have the board wired on my bench and plugged into this Mac. Help me build and flash it, then debug step by step using the checks in `HANDOFF.md`. Start by checking the toolchain is installed and building the firmware. Ask me to report what I see (LED, `system_profiler` output, QuickTime levels) before changing code. Commit fixes straight to `main`.
+> I'm building Sotto, a push-to-talk USB mic: XIAO RP2350 + ICS-43434 I2S mic + one MX switch + LED. Read `HANDOFF.md`, `BUILD.md` and `firmware/README.md` first. The firmware in `firmware/` has never run on hardware; I have the board wired on my bench and plugged into this Mac. Help me build and flash it, then debug step by step using the checks in `HANDOFF.md`. Start by checking the toolchain is installed and building the firmware. Ask me to report what I see (LED, `system_profiler` output, QuickTime levels) before changing code. Commit fixes straight to `main`.

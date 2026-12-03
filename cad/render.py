@@ -1,4 +1,4 @@
-"""Studio renders of the PTT mic concepts, in Blender (Cycles).
+"""Studio renders of the Sotto concepts, in Blender (Cycles).
 
 Run:  blender -b --python cad/render.py -- [preview]
 Writes PNGs to cad/renders/. Needs cad/out/*.stl from build_models.py.
@@ -167,7 +167,10 @@ def device(name, colorway, loc, rot_z_deg, standing=False, hide=(), offsets=None
         bh = {"stickk1": 20.0, "stickk2": 24.0, "stickk3": 28.0, "stickk4": 32.0}.get(name, 24.0)
         led_z = s["btn_z"] + bh / 2 + 9.0
         text(root, "live", 1.9, Vector((2.0, yf(3.5), led_z)), mats["text"], FACE_NEG_Y, align="LEFT")
-        text(root, "ptt—1", 3.2, Vector((0, yf(1.6), 32.0)), mats["text"], FACE_NEG_Y_VERT)
+        # the name reads up the stick; it sits on the crest and is extruded deeper,
+        # so the curved surface doesn't swallow it the way it hides the small labels
+        text(root, "sotto—1", 3.2, Vector((0, -s["R"] - 0.02, 32.0)), mats["text"], FACE_NEG_Y_VERT,
+             extrude=0.12)
         text(root, "talk", 1.9, Vector((0, yf(2.5), s["btn_z"] - bh / 2 - 4.0)), mats["accent"], FACE_NEG_Y)
         text(root, "mic ↑", 1.9, Vector((0, yf(2.0), 109.0)), mats["text"], FACE_NEG_Y)
         # tick marks: a small Teenage-Engineering-ish detail

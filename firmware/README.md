@@ -1,6 +1,6 @@
-# PTT Mic firmware
+# Sotto firmware
 
-Firmware for the push-to-talk USB mic on a Seeed XIAO RP2350.
+Firmware for Sotto, the push-to-talk USB mic, on a Seeed XIAO RP2350. Over USB the device still names itself PTT Mic, so that's the name macOS shows.
 
 The device shows up on the Mac as two things:
 - **A USB microphone:** 48 kHz, 16-bit, mono.
