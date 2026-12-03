@@ -111,10 +111,11 @@ def overhead():
     """Straight down on the desk, with the cable curving away."""
     setup(1600, 1000)
     r.studio()
-    rot = 58
+    # top end toward the upper right, so the name reads left to right
+    rot = -58
     loc = centered(rot, 40)
-    stick_with_cable(loc, rot, [(-35, 0), (-70, 6), (-100, 30), (-118, 68), (-150, 92), (-300, 105)])
-    r.camera((0.022, -0.012, 0.40), (0.022, -0.012, 0.0), lens=64, fstop=11)
+    stick_with_cable(loc, rot, [(-35, 0), (-70, -6), (-100, -30), (-118, -68), (-150, -92), (-300, -105)])
+    r.camera((-0.022, -0.012, 0.40), (-0.022, -0.012, 0.0), lens=64, fstop=11)
     save("overhead")
 
 
