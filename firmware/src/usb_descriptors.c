@@ -81,9 +81,9 @@ uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
 
 static char const *string_desc_arr[] = {
     [STRID_MANUFACTURER] = "DIY",
-    [STRID_PRODUCT]      = "PTT Mic",
-    [STRID_AUDIO]        = "PTT Mic",
-    [STRID_HID]          = "PTT Mic Button",
+    [STRID_PRODUCT]      = "Sotto",
+    [STRID_AUDIO]        = "Sotto",
+    [STRID_HID]          = "Sotto Button",
 };
 
 static uint16_t desc_str[32 + 1];

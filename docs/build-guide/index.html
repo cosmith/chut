@@ -392,11 +392,11 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
     <span class="tag">Phase 1 · Bench test</span>
     <h3>Get it dictating on the desk</h3>
     <ol class="steps">
-      <li><div><b>Flash before soldering.</b> Hold <kbd>BOOT</kbd> on the XIAO and plug it into the Mac. Copy <code>firmware/release/ptt_mic.uf2</code> onto the <b>RP2350</b> drive that appears. The board reboots.</div></li>
-      <li><div><b>Check it appears.</b> Close the Keyboard Setup Assistant if macOS opens it. In System Settings › Sound › Input, <b>PTT Mic</b> should be listed. Unplug.</div></li>
+      <li><div><b>Flash before soldering.</b> Hold <kbd>BOOT</kbd> on the XIAO and plug it into the Mac. Copy <code>firmware/release/sotto.uf2</code> onto the <b>RP2350</b> drive that appears. The board reboots.</div></li>
+      <li><div><b>Check it appears.</b> Close the Keyboard Setup Assistant if macOS opens it. In System Settings › Sound › Input, <b>Sotto</b> should be listed. Unplug.</div></li>
       <li><div><b>Solder the mic board.</b> Five wires plus the SEL-to-GND jumper, from the side with the pin labels. Keep the joints flat.</div></li>
       <li><div><b>Solder the XIAO, switch and LED.</b> Top-side pads only. Resistor in the LED's long-leg wire, under heat-shrink.</div></li>
-      <li><div><b>Record a test.</b> QuickTime Player › New Audio Recording, input PTT Mic. The meter stays flat until you hold the switch, then moves when you speak softly about 2 cm from the mic's hole.</div></li>
+      <li><div><b>Record a test.</b> QuickTime Player › New Audio Recording, input Sotto. The meter stays flat until you hold the switch, then moves when you speak softly about 2 cm from the mic's hole.</div></li>
       <li><div><b>Dictate.</b> Focus any text field, hold the switch, speak, release. ChatGPT types the text in.</div></li>
     </ol>
     <p class="check">Passes when: silent when released, no click at the start of a recording, last word not cut, LED lit while held, text appears in the focused app.</p>
@@ -450,10 +450,10 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
     <thead><tr><th>You see</th><th>Likely cause</th><th>Try</th></tr></thead>
     <tbody>
       <tr><td>No RP2350 drive when plugging in</td><td>BOOT not held, or a charge-only cable</td><td>Hold BOOT before the cable goes in; try a data cable</td></tr>
-      <tr><td>PTT Mic missing from Sound › Input</td><td>Firmware not running</td><td>Re-flash; check the onboard LED blinks before the Mac connects</td></tr>
+      <tr><td>Sotto missing from Sound › Input</td><td>Firmware not running</td><td>Re-flash; check the onboard LED blinks before the Mac connects</td></tr>
       <tr><td>Meter flat even while holding the switch</td><td>Mic wiring, or SEL not grounded</td><td>Check BCLK on D6, LRCL on D7, DOUT on D8, SEL jumper</td></tr>
       <tr><td>Loud hiss or crackle</td><td>DOUT or BCLK joint touching a neighbour</td><td>Inspect the mic joints under a light; reflow</td></tr>
-      <tr><td>Audio works but nothing gets typed</td><td>ChatGPT shortcut differs, or wrong input</td><td>ChatGPT dictation shortcut must be ⌥⇧⌘V; select PTT Mic as its input</td></tr>
+      <tr><td>Audio works but nothing gets typed</td><td>ChatGPT shortcut differs, or wrong input</td><td>ChatGPT dictation shortcut must be ⌥⇧⌘V; select Sotto as its input</td></tr>
       <tr><td>ChatGPT stays in hands-free mode</td><td>Two presses read as a double-tap</td><td>Tell me; the re-press guard (350 ms) can be raised</td></tr>
       <tr><td>LED never lights</td><td>LED in backwards, or resistor too large</td><td>Long leg goes to the resistor and D10</td></tr>
     </tbody>

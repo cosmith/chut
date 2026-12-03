@@ -1,4 +1,4 @@
-// Push-to-talk USB mic.
+// Sotto: push-to-talk USB mic.
 //
 // The device is a USB microphone plus a USB keyboard. While the button is
 // held it holds the dictation shortcut down and its audio is live; otherwise

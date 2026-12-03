@@ -70,12 +70,12 @@ The microphone is digital, so the controller reads its samples directly over I2S
 
 The full steps are in [BUILD.md](BUILD.md), which splits the build into a bench test, a few measurements, and the final assembly. Here is the short version:
 
-1. Hold the BOOT button on the XIAO while you plug it into the Mac, and copy `firmware/release/ptt_mic.uf2` onto the RP2350 drive that appears.
+1. Hold the BOOT button on the XIAO while you plug it into the Mac, and copy `firmware/release/sotto.uf2` onto the RP2350 drive that appears.
 2. Wire the microphone, switch and LED as shown in `BUILD.md`, and test them with QuickTime before anything goes into the shell.
 3. Print the parts in `print/`, starting with the small test pieces that check how the key and the switch plate fit.
 4. Assemble the shell as described in phase 3 of `BUILD.md`.
 
-Before the first use, select the microphone as the input device in System Settings > Sound, where the firmware still lists it as PTT Mic. In the ChatGPT Mac app, set the dictation shortcut to Option+Shift+Cmd+V. macOS may open the Keyboard Setup Assistant the first time, because the microphone is also a keyboard. You can close it.
+Before the first use, select Sotto as the input device in System Settings > Sound. In the ChatGPT Mac app, set the dictation shortcut to Option+Shift+Cmd+V. macOS may open the Keyboard Setup Assistant the first time, because the microphone is also a keyboard. You can close it.
 
 Once the board is inside the shell, you can't reach its BOOT button. To update the firmware, hold the key while you plug in the cable, and the RP2350 drive appears again.
 
@@ -90,7 +90,7 @@ export PICO_SDK_PATH=$PWD/pico-sdk
 
 cd firmware
 cmake -S . -B build -G Ninja
-ninja -C build    # writes build/ptt_mic.uf2
+ninja -C build    # writes build/sotto.uf2
 ```
 
 The shell is a parametric model in [build123d](https://github.com/gumyr/build123d), and the images are rendered in Blender 4.

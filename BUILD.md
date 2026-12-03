@@ -22,12 +22,12 @@ Don't skip phase 1. Every fault is easier to fix while the joints are still reac
 ### 1. Flash the board, before soldering anything
 
 1. Hold **BOOT** on the XIAO and plug it into the Mac. A drive called **RP2350** appears.
-2. Copy `firmware/release/ptt_mic.uf2` onto it. The board reboots and the drive disappears.
+2. Copy `firmware/release/sotto.uf2` onto it. The board reboots and the drive disappears.
 3. The board's LED should now blink slowly, then go off once the Mac recognises it.
 4. If macOS opens the **Keyboard Setup Assistant**, close it.
-5. In **System Settings > Sound > Input**, check that **PTT Mic** is listed.
+5. In **System Settings > Sound > Input**, check that **Sotto** is listed.
 
-If PTT Mic is listed, the USB side works. Unplug before soldering.
+If Sotto is listed, the USB side works. Unplug before soldering.
 
 ### 2. Cut the wires to their final lengths
 
@@ -59,7 +59,7 @@ Do **not** snap the switch into a plate yet; that comes in phase 3.
 
 ### 4. Test on the Mac
 
-1. **Recording:** plug in, open QuickTime Player > New Audio Recording, and pick **PTT Mic**.
+1. **Recording:** plug in, open QuickTime Player > New Audio Recording, and pick **Sotto**.
    - Without pressing the switch, the level meter stays flat.
    - Hold the switch and speak softly about 2 cm from the mic's hole. The level moves.
    - Record a few seconds and play it back. There should be no click at the start, and your last word shouldn't be cut.

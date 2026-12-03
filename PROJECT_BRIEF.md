@@ -136,5 +136,5 @@ The current leaning is a cute, chubby shape with a restrained palette: light gre
 
 1. Build playdough models of the shape. Photograph the keepers next to a ruler.
 2. Pick a visual style and brief an image model for renders of the chosen shape.
-3. When parts arrive, flash `firmware/release/ptt_mic.uf2` and test on bare boards (see `firmware/README.md`): audio on the Mac, dictation through ChatGPT into Claude and Codex, and the switch noise comparison.
+3. When parts arrive, flash `firmware/release/sotto.uf2` and test on bare boards (see `firmware/README.md`): audio on the Mac, dictation through ChatGPT into Claude and Codex, and the switch noise comparison.
 4. Design the shell in CAD around the measured parts and the chosen switch.
