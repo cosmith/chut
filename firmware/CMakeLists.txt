@@ -7,22 +7,22 @@ endif()
 
 include(pico_sdk_import.cmake)
 
-project(sotto C CXX ASM)
+project(chut C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 
 pico_sdk_init()
 
-add_executable(sotto
+add_executable(chut
     src/main.c
     src/mic.c
     src/usb_descriptors.c
 )
 
-pico_generate_pio_header(sotto ${CMAKE_CURRENT_LIST_DIR}/src/i2s_in.pio)
+pico_generate_pio_header(chut ${CMAKE_CURRENT_LIST_DIR}/src/i2s_in.pio)
 
-target_include_directories(sotto PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src)
+target_include_directories(chut PRIVATE ${CMAKE_CURRENT_LIST_DIR}/src)
 
-target_link_libraries(sotto PRIVATE
+target_link_libraries(chut PRIVATE
     pico_stdlib
     pico_unique_id
     hardware_pio
@@ -32,7 +32,7 @@ target_link_libraries(sotto PRIVATE
 )
 
 # USB is used for audio and keyboard, and the default UART pins carry I2S.
-pico_enable_stdio_usb(sotto 0)
-pico_enable_stdio_uart(sotto 0)
+pico_enable_stdio_usb(chut 0)
+pico_enable_stdio_uart(chut 0)
 
-pico_add_extra_outputs(sotto)
+pico_add_extra_outputs(chut)

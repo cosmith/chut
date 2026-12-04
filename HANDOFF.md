@@ -1,11 +1,11 @@
-# Handoff: debug Sotto locally
+# Handoff: debug Chut locally
 
 This brief is for a new Claude Code session on the Mac, with the board plugged in. Paste the prompt at the bottom into that session.
 
 ## Where things stand
 
 - **Hardware:** received. XIAO RP2350, Adafruit ICS-43434 I2S mic breakout, Cherry MX Red (plus other switches to compare), 3 mm LED.
-- **Firmware:** in `firmware/`. It builds cleanly, and a prebuilt `firmware/release/sotto.uf2` is committed. **It has never run on hardware.** Expect first-boot bugs.
+- **Firmware:** in `firmware/`. It builds cleanly, and a prebuilt `firmware/release/chut.uf2` is committed. **It has never run on hardware.** Expect first-boot bugs.
 - **Enclosure:** CAD is at v26 (`cad/build_models.py`), and the print files are in `print/`. That work is paused while the electronics are tested.
 - **Current step:** phase 1 of `BUILD.md`, the bench test: flash the board, wire it on the bench, and test on the Mac.
 
@@ -16,7 +16,7 @@ Read these first:
 
 ## What the firmware should do
 
-The board shows up on the Mac as **Sotto**, a composite USB device:
+The board shows up on the Mac as **Chut**, a composite USB device:
 - **USB Audio Class 2 microphone:** 48 kHz, 16-bit, mono.
 - **HID keyboard:** used only to hold the dictation shortcut.
 
@@ -61,7 +61,7 @@ export PICO_SDK_PATH=~/pico-sdk
 
 cd firmware
 cmake -S . -B build -G Ninja
-ninja -C build            # writes build/sotto.uf2
+ninja -C build            # writes build/chut.uf2
 ```
 
 - The first configure downloads and builds `picotool`.
@@ -69,7 +69,7 @@ ninja -C build            # writes build/sotto.uf2
 
 **Flashing:**
 - Copy the `.uf2` onto the RP2350 drive.
-- Or, with the board in BOOTSEL: `picotool load -x build/sotto.uf2`.
+- Or, with the board in BOOTSEL: `picotool load -x build/chut.uf2`.
 
 ## There is no serial log
 
@@ -87,9 +87,9 @@ Both `stdio_usb` and `stdio_uart` are off in `CMakeLists.txt`:
 
 | Check | Command or place | Expected |
 |---|---|---|
-| Device enumerates | `system_profiler SPUSBDataType` | "Sotto" listed |
-| Audio device present | `system_profiler SPAudioDataType`, or Audio MIDI Setup | Input device "Sotto", 48 kHz, 1 channel |
-| Audio level | QuickTime > New Audio Recording, input Sotto | Flat when idle; moves while the key is held |
+| Device enumerates | `system_profiler SPUSBDataType` | "Chut" listed |
+| Audio device present | `system_profiler SPAudioDataType`, or Audio MIDI Setup | Input device "Chut", 48 kHz, 1 channel |
+| Audio level | QuickTime > New Audio Recording, input Chut | Flat when idle; moves while the key is held |
 | Shortcut sent | Karabiner-Elements EventViewer, or a text field | ⌥⇧⌘V down on press, up after release |
 | Dictation | ChatGPT app, shortcut ⌥⇧⌘V, focus a text field | Text appears |
 | Live log | `log stream --predicate 'subsystem == "com.apple.coreaudio"'` | Errors when the device is opened |
@@ -132,4 +132,4 @@ Send them back to the CAD session, or note them in `PROJECT_BRIEF.md`.
 
 ## Prompt to paste into the new session
 
-> I'm building Sotto, a push-to-talk USB mic: XIAO RP2350 + ICS-43434 I2S mic + one MX switch + LED. Read `HANDOFF.md`, `BUILD.md` and `firmware/README.md` first. The firmware in `firmware/` has never run on hardware; I have the board wired on my bench and plugged into this Mac. Help me build and flash it, then debug step by step using the checks in `HANDOFF.md`. Start by checking the toolchain is installed and building the firmware. Ask me to report what I see (LED, `system_profiler` output, QuickTime levels) before changing code. Commit fixes straight to `main`.
+> I'm building Chut, a push-to-talk USB mic: XIAO RP2350 + ICS-43434 I2S mic + one MX switch + LED. Read `HANDOFF.md`, `BUILD.md` and `firmware/README.md` first. The firmware in `firmware/` has never run on hardware; I have the board wired on my bench and plugged into this Mac. Help me build and flash it, then debug step by step using the checks in `HANDOFF.md`. Start by checking the toolchain is installed and building the firmware. Ask me to report what I see (LED, `system_profiler` output, QuickTime levels) before changing code. Commit fixes straight to `main`.

@@ -1,10 +1,10 @@
-# Sotto
+# Chut
 
-![Sotto lying on a desk, with its grille end and purple key facing the camera](docs/images/hero.jpg)
+![Chut lying on a desk, with its grille end and purple key facing the camera](docs/images/hero.jpg)
 
-Sotto is a small handheld USB microphone for dictating to AI agents on a Mac, at a very low voice, in an open office. You pick it up from the desk and rest its top end just under your lower lip. Then you hold the purple key while you speak. When you let go, the words you said are typed into whichever app has focus, e.g., the Claude desktop app or Codex.
+Chut is a small handheld USB microphone for dictating to AI agents on a Mac, at a very low voice, in an open office. You pick it up from the desk and rest its top end just under your lower lip. Then you hold the purple key while you speak. When you let go, the words you said are typed into whichever app has focus, e.g., the Claude desktop app or Codex.
 
-The name comes from "sotto voce", which is Italian for speaking in a low voice.
+The name comes from "chut", which is French for "shh".
 
 The microphone is built from parts you can buy off the shelf and a 3D-printed shell, so there's no custom circuit board. As of late November 2026, the parts have arrived and the shell is ready for a test print. The firmware builds, but it hasn't run on the board yet.
 
@@ -70,12 +70,12 @@ The microphone is digital, so the controller reads its samples directly over I2S
 
 The full steps are in [BUILD.md](BUILD.md), which splits the build into a bench test, a few measurements, and the final assembly. Here is the short version:
 
-1. Hold the BOOT button on the XIAO while you plug it into the Mac, and copy `firmware/release/sotto.uf2` onto the RP2350 drive that appears.
+1. Hold the BOOT button on the XIAO while you plug it into the Mac, and copy `firmware/release/chut.uf2` onto the RP2350 drive that appears.
 2. Wire the microphone, switch and LED as shown in `BUILD.md`, and test them with QuickTime before anything goes into the shell.
 3. Print the parts in `print/`, starting with the small test pieces that check how the key and the switch plate fit.
 4. Assemble the shell as described in phase 3 of `BUILD.md`.
 
-Before the first use, select Sotto as the input device in System Settings > Sound. In the ChatGPT Mac app, set the dictation shortcut to Option+Shift+Cmd+V. macOS may open the Keyboard Setup Assistant the first time, because the microphone is also a keyboard. You can close it.
+Before the first use, select Chut as the input device in System Settings > Sound. In the ChatGPT Mac app, set the dictation shortcut to Option+Shift+Cmd+V. macOS may open the Keyboard Setup Assistant the first time, because the microphone is also a keyboard. You can close it.
 
 Once the board is inside the shell, you can't reach its BOOT button. To update the firmware, hold the key while you plug in the cable, and the RP2350 drive appears again.
 
@@ -90,7 +90,7 @@ export PICO_SDK_PATH=$PWD/pico-sdk
 
 cd firmware
 cmake -S . -B build -G Ninja
-ninja -C build    # writes build/sotto.uf2
+ninja -C build    # writes build/chut.uf2
 ```
 
 The shell is a parametric model in [build123d](https://github.com/gumyr/build123d), and the images are rendered in Blender 4.

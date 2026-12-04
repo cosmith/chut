@@ -1,6 +1,6 @@
-# Sotto firmware
+# Chut firmware
 
-Firmware for Sotto, the push-to-talk USB mic, on a Seeed XIAO RP2350.
+Firmware for Chut, the push-to-talk USB mic, on a Seeed XIAO RP2350.
 
 The device shows up on the Mac as two things:
 - **A USB microphone:** 48 kHz, 16-bit, mono.
@@ -49,24 +49,24 @@ The XIAO pad-to-GPIO mapping above follows the SDK's board definition. Check it 
 
 ## Flashing
 
-A prebuilt file is in `release/sotto.uf2`.
+A prebuilt file is in `release/chut.uf2`.
 
 1. Hold the **BOOT** button on the XIAO while plugging it into the Mac. A drive called `RP2350` appears.
-2. Copy `sotto.uf2` onto that drive. The board reboots into the firmware.
+2. Copy `chut.uf2` onto that drive. The board reboots into the firmware.
 
 Once the board is inside the shell, you can't reach BOOT. Instead, **hold the mic's own button while plugging it in** for about half a second. The firmware then reboots into the same `RP2350` drive.
 
 ## Mac setup
 
 1. **Keyboard Setup Assistant:** macOS may open it the first time, because the mic is also a keyboard. Close it, or pick any layout. The shortcut works either way.
-2. **Input device:** in System Settings > Sound > Input, select **Sotto**. Alternatively, select it only inside the dictation app, if the app lets you.
+2. **Input device:** in System Settings > Sound > Input, select **Chut**. Alternatively, select it only inside the dictation app, if the app lets you.
 3. **Input volume:** start with the slider at about the middle, then adjust after a test recording.
 4. **ChatGPT:** keep its dictation shortcut set to **Option+Shift+Cmd+V**.
 
 ## First tests
 
 1. **Audio:**
-   - Open QuickTime Player > New Audio Recording, choose Sotto, and record yourself holding the button and speaking softly.
+   - Open QuickTime Player > New Audio Recording, choose Chut, and record yourself holding the button and speaking softly.
    - Check that the audio is silent unless the button is held, and that the start of each recording has no click.
 2. **Dictation:**
    - Focus a text field, hold the button, speak, release. The text should appear.
@@ -105,7 +105,7 @@ cmake -S . -B build -G Ninja
 ninja -C build
 ```
 
-The output is `build/sotto.uf2`. The first configure downloads and builds `picotool`, which the SDK needs to produce RP2350 images.
+The output is `build/chut.uf2`. The first configure downloads and builds `picotool`, which the SDK needs to produce RP2350 images.
 
 ## How it works
 

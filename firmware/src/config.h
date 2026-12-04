@@ -1,4 +1,4 @@
-// User settings for Sotto, the push-to-talk mic. Change these, rebuild, reflash.
+// User settings for Chut, the push-to-talk mic. Change these, rebuild, reflash.
 #ifndef PTT_CONFIG_H
 #define PTT_CONFIG_H
 
