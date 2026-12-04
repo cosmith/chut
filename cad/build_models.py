@@ -1,4 +1,4 @@
-"""Concept CAD for the two shortlisted Sotto shapes: the stick and the walkie-talkie.
+"""Concept CAD for the two shortlisted Chut shapes: the stick and the walkie-talkie.
 
 Exterior shells only: hollow two-part housings with the grille, button cap,
 cable exit with a strain-relief boot, LED window and screw holes. The USB-C

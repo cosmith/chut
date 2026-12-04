@@ -1,4 +1,4 @@
-# Test print: Sotto stick (v22.1)
+# Test print: Chut stick (v22.1)
 
 Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the files with `python3 cad/export_print.py`.
 

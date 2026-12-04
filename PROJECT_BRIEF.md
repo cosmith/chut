@@ -1,6 +1,6 @@
-# Sotto: project brief
+# Chut: project brief
 
-Sotto is a tiny handheld USB microphone for talking softly to AI agents (the Claude desktop app on a Mac) in an open office. You pick it up from the desk, rest its top just under your lower lip, hold a thumb button while you speak, and put it back down. The name comes from "sotto voce", which is Italian for speaking in a low voice.
+Chut is a tiny handheld USB microphone for talking softly to AI agents (the Claude desktop app on a Mac) in an open office. You pick it up from the desk, rest its top just under your lower lip, hold a thumb button while you speak, and put it back down. The name comes from "chut", which is French for "shh".
 
 Built from off-the-shelf parts and a 3D-printed shell. No custom PCB for now.
 
@@ -136,5 +136,5 @@ The current leaning is a cute, chubby shape with a restrained palette: light gre
 
 1. Build playdough models of the shape. Photograph the keepers next to a ruler.
 2. Pick a visual style and brief an image model for renders of the chosen shape.
-3. When parts arrive, flash `firmware/release/sotto.uf2` and test on bare boards (see `firmware/README.md`): audio on the Mac, dictation through ChatGPT into Claude and Codex, and the switch noise comparison.
+3. When parts arrive, flash `firmware/release/chut.uf2` and test on bare boards (see `firmware/README.md`): audio on the Mac, dictation through ChatGPT into Claude and Codex, and the switch noise comparison.
 4. Design the shell in CAD around the measured parts and the chosen switch.
