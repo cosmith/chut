@@ -122,6 +122,8 @@ MX_HOUSING_TOP = 6.25          # top of the housing
 MX_SHOULDER_TOP = 6.75         # stem shoulder (6.7 x 5.1) under the cross
 MX_STEM_TOP = 10.44            # tip of the 4 mm cross
 MX_TRAVEL = 4.0
+MX_FLANGE = 15.6               # housing's top flange, sits on the plate
+PLATE_HOLE = 14.1              # switch hole; 14.0 and 14.1 both clicked in flat (T3), 14.1 for the upright print
 _mx_cache = {}
 
 
@@ -448,8 +450,10 @@ def seam_joint(front, back, z0, z1, R, mode="tongue"):
 
 
 def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0), internals=True,
-                joint="tongue"):
-    """key_size: (length along the tube, width across it) of the custom key."""
+                joint="tongue", plate="fused"):
+    """key_size: (length along the tube, width across it) of the custom key.
+    plate: "fused" (two clip ledges built into the back half, v26) or "loose"
+    (the separate square switch plate on ribs and posts, for the flat halves)."""
     L, D = STICK_L, STICK_D
     R = D / 2
 
@@ -557,21 +561,42 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
             shell = shell + (clip & disk(0, L))
         shell = shell + (Pos(0, 3.0, xiao_z0 + XIAO_L + 1.4) * Box(14.0, 6.0, 2.8) & disk(0, L))   # end stop, from the split face
 
-        # Switch plate: separate printed part. The switch clicks into it first,
-        # then it drops into the front half on four ribs and is held by posts
-        # from the back half when the shell closes.
         plate_t = 1.5
         # Pocket in the back half around the switch body: the pointed-arch ceiling
         # pinches in behind a deep switch (wall stays >= 1.3 mm here).
         shell = shell - (Pos(0, 3.5, btn_z) * Box(16.2, 7.0, 17.2))
-        plate = (kplane.location * Pos(0, 0, -plate_t / 2) * Box(22.0, 18.0, plate_t)) & disk(0, L, ri - 0.2)
-        plate = plate - (kplane.location * Box(14.0, 14.0, 10))
-        for sx in (-1, 1):
-            for sz in (-1, 1):
-                pz = btn_z + sz * 10.0           # beyond the switch's ends (it spans +/-7.8)
-                rib = Pos(sx * 9.1, -floor - 2.0, pz) * Box(1.0, 4.0, 1.6)            # in front of the plate, outside the key's path
-                post = Pos(sx * 8.2, -floor + plate_t + 5.0, pz) * Rot(0, 45, 0) * Box(1.6, 10.0, 1.6)  # diamond section: self-supporting
-                shell = shell + (rib & disk(0, L)) + (post & disk(0, L))
+        fused_plate = None
+        if plate == "fused":
+            # Switch plate built into the back half (v26): only the two sides
+            # where the MX clips are (across the tube, |x| = 7) get a 1.5 mm
+            # ledge. Small lips at both ends of each ledge make a nook that the
+            # switch's top flange (15.6 mm) drops into, so it can't slide along
+            # the tube. The switch clicks in from the front with the shell open.
+            hole = PLATE_HOLE / 2
+            y0, y1 = -floor, -floor + plate_t                 # plate top, plate back
+            ys = SEAM_GAP / 2                                  # back half starts here
+            lz = 19.4                                          # ledge length along the tube
+            for sx in (-1, 1):
+                # behind the seam: runs into the side wall
+                fused = Pos(sx * (hole + 10.5) / 2, (ys + y1) / 2, btn_z) * Box(10.5 - hole, y1 - ys, lz)
+                # in front of the seam: stays clear of the front half's bead (r 9.2)
+                fused += Pos(sx * (hole + 9.0) / 2, (y0 + ys) / 2, btn_z) * Box(9.0 - hole, ys - y0, lz)
+                for sz in (-1, 1):
+                    zc = btn_z + sz * (MX_FLANGE / 2 + 0.15 + (lz / 2 - MX_FLANGE / 2 - 0.15) / 2)
+                    fused += Pos(sx * (hole + 9.0) / 2, y0 - 0.5, zc) * Box(9.0 - hole, 1.0, lz / 2 - MX_FLANGE / 2 - 0.15)
+                fused_plate = fused if fused_plate is None else fused_plate + fused
+        else:
+            # Switch plate: separate printed part. The switch clicks into it first,
+            # then it drops into the front half on four ribs and is held by posts
+            # from the back half when the shell closes.
+            plate = (kplane.location * Pos(0, 0, -plate_t / 2) * Box(22.0, 18.0, plate_t)) & disk(0, L, ri - 0.2)
+            plate = plate - (kplane.location * Box(14.0, 14.0, 10))
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    pz = btn_z + sz * 10.0           # beyond the switch's ends (it spans +/-7.8)
+                    rib = Pos(sx * 9.1, -floor - 2.0, pz) * Box(1.0, 4.0, 1.6)            # in front of the plate, outside the key's path
+                    post = Pos(sx * 8.2, -floor + plate_t + 5.0, pz) * Rot(0, 45, 0) * Box(1.6, 10.0, 1.6)  # diamond section: self-supporting
+                    shell = shell + (rib & disk(0, L)) + (post & disk(0, L))
 
         # LED: a 3 mm diffused LED behind the window (the XIAO's own LED is
         # down by the cable, under the fingers), on two wires to a GPIO.
@@ -590,7 +615,9 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         mic = mic_board(mic_top)
         foam = disk(mic_top, foam_t, ri - 0.6)
 
-        extra = {"xiao": board, "mic": mic, "plug": plug, "plate": plate, "ledbody": led_body, "foam": foam}
+        extra = {"xiao": board, "mic": mic, "plug": plug, "ledbody": led_body, "foam": foam}
+        if plate != "fused":
+            extra["plate"] = plate
 
     # Screws on the back into heat-set inserts in bosses on the front half,
     # placed between the parts: under the switch and between key and mic.
@@ -618,6 +645,8 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     if internals and joint != "none":
         front, back, joint_parts = seam_joint(front, back, j_z0 + 2, j_z1 - 2, R, mode=joint)
         extra.update(joint_parts)
+    if internals and fused_plate is not None:
+        back = back + fused_plate          # added after the split: the ledges reach 0.8 mm past the seam
     parts = {"front": front, "back": back, "button": cap, "switch": switch,
              "led": led_pipe, "boot": boot, **extra}
     for k, sc in enumerate(screws):

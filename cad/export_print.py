@@ -106,18 +106,19 @@ save("1_halves_upright_paired", parts["front"] + back_moved + ties)
 
 # Option B (most reliable on any printer): halves lying flat on the split face,
 # grooves in both, plus two loose tongue strips glued into one half.
-flat = M["build_stick"](joint="spline")
+flat = M["build_stick"](joint="spline", plate="loose")   # the fused ledges reach past the split face, so B keeps the loose plate
 save("1b_front_half_flat", Rot(-90, 0, 0) * flat["front"])   # split face (+Y) onto the bed
 save("1b_back_half_flat", Rot(90, 0, 0) * flat["back"])      # split face (-Y) onto the bed
 save("1b_tongue_strip_x2", Rot(0, 90, 0) * flat["spline0"])   # lying on its side, 0.8 mm tall
 
-# Switch plate: flat. Two hole sizes to find the one the switch clips into snugly.
-plate = parts["plate"]
+# Switch plate for option B only (option A has it built into the back half):
+# flat, two hole sizes to find the one the switch clips into snugly.
+plate = flat["plate"]
 plate_flat = Rot(90, 0, 0) * plate                     # its normal (Y) becomes Z
-save("3a_switch_plate_14.0", plate_flat)
+save("3a_switch_plate_14.0_option_B", plate_flat)
 _c = plate_flat.bounding_box().center()
 plate_141 = plate_flat - (Pos(_c.X, _c.Y, _c.Z) * Box(14.1, 14.1, 10))
-save("3b_switch_plate_14.1", plate_141)
+save("3b_switch_plate_14.1_option_B", plate_141)
 
 # Key: top face down. FDM version has a flat top; resin version keeps the dish.
 # Key: printed top up, standing on its skirt rim, so the dished top is the
@@ -159,5 +160,15 @@ save("T3_plate_hole_test", ptest)
 sl = Pos(0, 0, 32) * Box(100, 100, 16, align=(Align.CENTER, Align.CENTER, Align.MIN))
 save("T4_snap_test_front", parts["front"] & sl)
 save("T4_snap_test_back", Pos(0, 0, 0) * (parts["back"] & sl))
+
+# Button fit check: a 28 mm slice of both halves around the key (z 62..90),
+# standing and paired exactly like option A, so it prints the same way. It has
+# the key cutout, the fused switch ledges and one snap detent (z = 70).
+fc = Pos(0, 0, btn_z - 14) * Box(100, 100, 28, align=(Align.CENTER, Align.CENTER, Align.MIN))
+fc_ties = None
+for tx in (-9.55, 9.55):
+    t = Pos(tx, GAP / 2, btn_z + 4) * Box(0.8, GAP + 0.6, 1.0)
+    fc_ties = t if fc_ties is None else fc_ties + t
+save("T5_button_fit_check", (parts["front"] & fc) + (back_moved & fc) + fc_ties)
 
 print("done ->", OUT)

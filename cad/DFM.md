@@ -57,7 +57,7 @@ The flat option stays as a fallback. The arch interior suits both.
 
 ## Issues found and fixed in the CAD
 
-1. **The switch couldn't be fitted.** An MX switch clicks into its plate from the key side. The 15.2 mm key cutout is narrower than the 15.63 mm switch housing, so it couldn't go in from outside. **Fix:** the plate is a separate part. The switch clicks into it on the bench, then the plate drops into the front half. Four ribs hold it in the front half, and four posts on the back half clamp it when the shell closes.
+1. **The switch couldn't be fitted.** An MX switch clicks into its plate from the key side. The 15.2 mm key cutout is narrower than the 15.63 mm switch housing, so it couldn't go in from outside. **Fix:** the plate is a separate part. The switch clicks into it on the bench, then the plate drops into the front half. Four ribs hold it in the front half, and four posts on the back half clamp it when the shell closes. **v26:** the loose plate could slide around, so for the upright halves (option A) it became two clip ledges built into the back half, with lips that locate the switch flange. The switch clicks in with the shell open, and the key passes out through the cutout as the front half closes. The flat halves (option B) keep the loose plate, because the ledges reach 0.8 mm past the split face.
 2. **The LED window had no LED behind it.** The board's own LED is down by the cable, under the fingers. **Fix:** a 3 mm diffused LED goes behind the window, on two wires to a free pin. That needs a one-line firmware change: the LED pin.
 3. **The mic board didn't fit the bore.** Fixed with the local wall thinning above.
 4. **A screw collided with the plug.** The old lower screw at 14 mm went straight through the plug housing. **Fix:** the screws moved between parts, to 52 mm (below the switch) and 104 mm (between the key and the mic).
@@ -82,9 +82,9 @@ The flat option stays as a fallback. The arch interior suits both.
 ## Assembly order
 
 1. Solder short silicone wires to the mic, switch and LED.
-2. Click the switch into the plate.
+2. Click the switch into the back half's ledges (option B: into the loose plate).
 3. In the front half:
-   - Place the plate on its ribs.
+   - Option B only: place the plate on its ribs.
    - Glue the LED behind the window.
 4. In the top end:
    - Lay the foam disc into the pocket.

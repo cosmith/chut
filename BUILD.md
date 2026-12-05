@@ -90,10 +90,11 @@ These numbers aren't published anywhere, and the CAD needs them:
 
 1. **Inserts (optional):** if you're using screws, press the two M2 heat-set inserts into the front-half bosses with the iron at 180–190 °C for PLA.
 2. **Switch and key:**
-   - Click the switch into the switch plate, from the side the key goes on.
+   - Click the switch into the two ledges in the back half, from the open side, so its flange sits in the nook between the lips. (Option B: click it into the separate square plate instead.)
    - Press the key onto the switch stem now. The key flares out below the tube surface, so it can't go in through the cutout from outside.
 3. **Front half:**
-   - From inside, feed the key up through the cutout, then lower the plate onto its four ribs.
+   - Option A: nothing to do here; the key goes through the cutout when you close the halves in step 8.
+   - Option B: from inside, feed the key up through the cutout, then lower the plate onto its four ribs.
    - Push the LED into the window from inside, with a drop of hot glue behind it.
 4. **Top end:**
    - Lay the foam disc into the pocket.
