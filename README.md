@@ -34,7 +34,7 @@ The shell is a round tube 24 mm across and 118 mm long, which is the narrowest t
 | Part | Description |
 |---|---|
 | Top end | The end has a 2 mm chamfer at 45°, and the grille is a set of diagonal slits cut into the shell. The microphone sits behind the slits on a foam pad. |
-| Key | The key is a custom 3D-printed keycap, 14 × 24 mm, on one MX-compatible keyboard switch. It stands 3.5 mm above the shell. |
+| Key | The key is a custom 3D-printed keycap, 14 × 24 mm, on one MX-compatible keyboard switch. It stands 2.5 mm above the shell. |
 | LED | The LED sits above the key, where your fingers don't cover it. |
 | Cable | The USB-C plug sits inside the shell, and only a thin cable leaves through a soft boot at the bottom. |
 | Shell | The two halves join with a tongue and groove and snap shut. Two M2 screws can add extra clamping. |

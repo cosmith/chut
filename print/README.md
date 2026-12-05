@@ -1,4 +1,4 @@
-# Test print: Chut stick (v26)
+# Test print: Chut stick (v27)
 
 Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the files with `python3 cad/export_print.py`.
 
@@ -39,7 +39,8 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 ![switch in the back half's ledges](T5_button_fit_check.jpg)
 
 - **Option A:** the switch plate is built into the back half. Two 1.5 mm ledges, one on each side where the switch's clips are, with a 14.1 mm gap between them. Small lips at both ends of each ledge form a nook that the switch's top flange drops into, so it can't slide along the tube. Nothing to print separately.
-- **Option B:** the ledges stick out 0.8 mm past the split face, so a half lying on that face can't have them. Option B keeps the separate square plate.
+- **v27, after the first fit check:** the switch and key sit 1 mm deeper (the key now stands 2.5 mm proud), the key cutout has 0.5 mm of clearance all round instead of 0.3 mm so the key doesn't rub on its way back up, and the back wall has a recess behind the switch pins. The key part itself is unchanged: no need to reprint it.
+- **Option B:** the ledges' lips stick out 0.95 mm past the split face, so a half lying on that face can't have them. Option B keeps the separate square plate.
 - **Why 14.1 mm:** both 14.0 and 14.1 clicked in on T3, which was printed flat. Here the ledges print standing, so 14.1 leaves room for a little sag.
 
 ### How the halves close

@@ -8,14 +8,14 @@ Concept CAD of the stick, with preview renders in a Teenage Engineering-inspired
 |---|---|
 | Body | Round tube, 24 mm across, 118 mm long. Fully round, so it works in any orientation: thumb on the key, or turned round for the index finger. |
 | Top end | 2 mm chamfer at 45°. The grille is cut straight into the housing as diagonal 45° slits. The mic is on top, so it faces the mouth whichever way the stick is held. |
-| Key | Custom low keycap, 14 mm wide × 24 mm long, with a short tapered top and a shallow dish, standing 3.5 mm proud. One full-size MX switch. The cutout has rounded corners. |
+| Key | Custom low keycap, 14 mm wide × 24 mm long, with a short tapered top and a shallow dish, standing 2.5 mm proud. One full-size MX switch. The cutout has rounded corners. |
 | LED | Above the key, between it and the grille, so the fingers don't cover it |
 | Cable | Captive. The USB-C plug sits inside, and only the cable leaves through a strain-relief boot at the bottom. |
 | Shell | Two halves split front and back, closed with M2 screws on the back |
 | Overall | 24 × 27 × 127 mm, including the key and the cable boot |
 
 **Key geometry:**
-- **Plate depth:** the MX stem tops out 10.2 mm above the plate, and the cap's top adds 1.2 mm. So for a key 3.5 mm proud, the plate sits 4.1 mm in front of the tube's axis.
+- **Plate depth:** the key's top is 14.7 mm above the plate. The plate top sits 0.2 mm behind the tube's axis, so the key stands 2.5 mm proud (v27, after the button fit check; it was 3.5 mm).
 - **Minimum width:** 13 mm, because the cap has to swallow the top of the switch housing (about 11 × 11 mm) when pressed.
 - **Plate size:** 18 mm whatever the cutout size.
 

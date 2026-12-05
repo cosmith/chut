@@ -53,8 +53,8 @@ def hollow_key(cap, plate_y, z, length, width, socket_w=4.15, socket_t=1.35, dis
     ceiling. Socket size and clearances are first guesses (see T2)."""
     from build123d import BuildPart, BuildSketch, RectangleRounded, loft
     shrink = 2.4                                   # outer top is 2.4 mm smaller than the base (low_keycap)
-    top = R + 3.5
-    taper_from = math.sqrt(R * R - (width / 2) ** 2) - 0.3
+    top = R + M["KEY_PROUD"]
+    taper_from = math.sqrt(R * R - (width / 2) ** 2) - 0.3 - M["KEY_SINK"]
     bottom = plate_y + M["SKIRT_ABOVE_PLATE"]
     ceiling = top - 1.2
     frac = (ceiling - taper_from) / (top - taper_from)
@@ -88,7 +88,7 @@ def hollow_key(cap, plate_y, z, length, width, socket_w=4.15, socket_t=1.35, dis
 
 
 parts = M["build_stick"]()
-floor = R + 3.5 - 11.4
+floor = R + M["KEY_PROUD"] - 11.4
 btn_z = STICK_L - 42.0
 kl, kw = 24.0, 14.0
 

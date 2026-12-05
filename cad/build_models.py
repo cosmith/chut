@@ -194,7 +194,7 @@ def flared_key(plane, length, width, top_h, flare_h, skirt_h, flare=0.45, corner
     return key + po.part - cross, wide
 
 
-def flared_opening(plane, length, width, wide, flare_h, skirt_h, travel=MX_TRAVEL, clear=0.3, corner=2.6, out_h=20.0):
+def flared_opening(plane, length, width, wide, flare_h, skirt_h, travel=MX_TRAVEL, clear=0.5, corner=2.6, out_h=20.0):
     """Cut-out for the flared key: follows the key's outside with clearance, and
     keeps the skirt's full width below it for the whole travel."""
     c = 2 * clear
@@ -297,9 +297,11 @@ def save(name, parts):
 # ---------------------------------------------------------------------------
 STICK_D = 24.0
 STICK_L = 118.0
-PLATE_FRONT = 0.8    # switch plate top 0.8 mm in front of the axis
+KEY_SINK = 1.0       # v27: switch and key sit 1 mm deeper than v26 (T5 fit check). The key part is unchanged.
+PLATE_FRONT = 0.8 - KEY_SINK   # switch plate top, mm in front of the axis
+KEY_PROUD = 3.5 - KEY_SINK     # key top above the tube
 KEY_FLARE = 0.45     # key sides flare 0.45 mm outward per mm downward below the tube surface (housing tapers at ~0.57)
-KEY_SKIRT_FROM_AXIS = 7.3   # skirt bottom, mm in front of the axis: ~2.5 mm below the tube surface at the key's edge
+KEY_SKIRT_FROM_AXIS = 7.3 - KEY_SINK   # skirt bottom, mm in front of the axis: ~2.5 mm below the tube surface at the key's edge
 
 
 def section(profile, a):
@@ -500,7 +502,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     btn_z = L - 42.0
     btn_h = 28.0 if key == "rect" else (key_size[0] if key == "custom" else 18.0)
     if key == "custom":
-        proud = 3.5
+        proud = KEY_PROUD
         floor = PLATE_FRONT      # plate top, mm in front of the axis: the switch sits deep so the key's skirt hides inside the wall
     else:
         floor = R + CAP_ABOVE_PLATE - CAP_TOP_OVER_PLATE
@@ -513,7 +515,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         kl, kw = key_size
         corner = min(2.6, kw / 2 - 1.0)
         top_h = R + proud - floor                                   # key top above the plate
-        flare_h = math.sqrt(R * R - (kw / 2) ** 2) - floor          # tube surface at the key's edge
+        flare_h = math.sqrt(R * R - (kw / 2) ** 2) - KEY_SINK - floor   # where the key starts to flare: the tube surface at the key's edge, before v27
         skirt_h = KEY_SKIRT_FROM_AXIS - floor
         cap, wide = flared_key(kplane, kl, kw, top_h, flare_h, skirt_h, flare=KEY_FLARE, corner=corner)
         shell = shell - flared_opening(kplane, kl, kw, wide, flare_h, skirt_h, corner=corner)
@@ -565,6 +567,9 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         # Pocket in the back half around the switch body: the pointed-arch ceiling
         # pinches in behind a deep switch (wall stays >= 1.3 mm here).
         shell = shell - (Pos(0, 3.5, btn_z) * Box(16.2, 7.0, 17.2))
+        # v27: the switch sits 1 mm deeper, so its pins and centre post need
+        # room in the back wall: a round recess that keeps the wall >= 1.2 mm.
+        shell = shell - ((Pos(0, 7.75, btn_z) * Box(14.4, 5.5, 17.2)) & Cylinder(R - 1.2, 2 * L))
         fused_plate = None
         if plate == "fused":
             # Switch plate built into the back half (v26): only the two sides
@@ -578,9 +583,11 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
             lz = 19.4                                          # ledge length along the tube
             for sx in (-1, 1):
                 # behind the seam: runs into the side wall
-                fused = Pos(sx * (hole + 10.5) / 2, (ys + y1) / 2, btn_z) * Box(10.5 - hole, y1 - ys, lz)
+                yb = max(ys, y0)
+                fused = Pos(sx * (hole + 10.5) / 2, (yb + y1) / 2, btn_z) * Box(10.5 - hole, y1 - yb, lz)
                 # in front of the seam: stays clear of the front half's bead (r 9.2)
-                fused += Pos(sx * (hole + 9.0) / 2, (y0 + ys) / 2, btn_z) * Box(9.0 - hole, ys - y0, lz)
+                if y0 < ys:
+                    fused += Pos(sx * (hole + 9.0) / 2, (y0 + ys) / 2, btn_z) * Box(9.0 - hole, ys - y0, lz)
                 for sz in (-1, 1):
                     zc = btn_z + sz * (MX_FLANGE / 2 + 0.15 + (lz / 2 - MX_FLANGE / 2 - 0.15) / 2)
                     fused += Pos(sx * (hole + 9.0) / 2, y0 - 0.5, zc) * Box(9.0 - hole, 1.0, lz / 2 - MX_FLANGE / 2 - 0.15)
