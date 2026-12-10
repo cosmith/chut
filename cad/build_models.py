@@ -567,9 +567,6 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         # Pocket in the back half around the switch body: the pointed-arch ceiling
         # pinches in behind a deep switch (wall stays >= 1.3 mm here).
         shell = shell - (Pos(0, 3.5, btn_z) * Box(16.2, 7.0, 17.2))
-        # v27: the switch sits 1 mm deeper, so its pins and centre post need
-        # room in the back wall: a round recess that keeps the wall >= 1.2 mm.
-        shell = shell - ((Pos(0, 7.75, btn_z) * Box(14.4, 5.5, 17.2)) & Cylinder(R - 1.2, 2 * L))
         fused_plate = None
         if plate == "fused":
             # Switch plate built into the back half (v26): only the two sides
