@@ -1,17 +1,30 @@
-# Test print: Chut stick (v28)
+# Test print: Chut stick (v29)
 
 Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the files with `python3 cad/export_print.py`.
 
+## Button fit on the A1 mini
+
+Open [Chut-v29-A1-mini.3mf](Chut-v29-A1-mini.3mf) as a project in Bambu Studio. It contains only the 28 mm section and one key. Select your PLA spool, confirm the 0.4 mm nozzle and textured PEI plate, then slice at 100% scale. Both objects use 0.08 mm Extra Fine, four walls and 15% gyroid. Only the key uses tree supports from the build plate. The section has a 4 mm brim and the key has a 3 mm brim.
+
+![Button test in print orientation](../cad/renders/history/v29_button-fit.png)
+
+1. Remove both brims and clear the supports from inside the key. Check that the cross socket is clear.
+2. Clip the two thin ties between the shell halves and trim the nubs flush. Keep the long alignment tongues.
+3. Click the switch into the back ledges from the open side. Press the key straight onto the stem, then close the front over it.
+4. Press at the centre and both ends. Check for full travel and a clean return. If the socket resists, try T2 before forcing the key.
+
+## Full print set
+
 ![print set](print_set.png)
 
-## 1. Test pieces first (about 40 min)
+## 1. Test pieces first
 
 | File | Check | Report back |
 |---|---|---|
 | `T1_top_end_test.stl` | Top end only: slits, chamfer, mic pocket | Are the slits clean? Does the mic board drop into the pocket? |
-| `T2_stem_socket_test.stl` | Four cross sockets for the switch stem, numbered 1–4 (4.05 to 4.35 mm) | Which number grips the stem firmly without cracking? |
+| `T2_stem_socket_test.stl` | Four cross sockets, numbered 1–4. Socket 2 matches the key at 4.15 × 1.35 mm | Which number grips the stem firmly without cracking? |
 | `T3_plate_hole_test.stl` | Plate holes: 13.9 / 14.0 / 14.1 / 14.2 mm | Which hole does the switch click into and stay in? |
-| `T5_button_fit_check.stl` (about 30 min) | A 28 mm slice of both halves around the key, standing and paired like option A, with the switch ledges built into the back half. Snap the two ties at the seam after printing. | Does the switch click into the back half's ledges and sit still? Does the key move freely through the cutout once the two pieces snap together? |
+| `T5_button_fit_check.stl` | A 28 mm slice of both halves around the key, standing and paired like option A, with the switch ledges built into the back half. Snap the two ties at the seam after printing. | Does the switch click into the back half's ledges and sit still? Does the key move freely through the cutout once the two pieces snap together? |
 | `T4_snap_test_front.stl` + `T4_snap_test_back.stl` | A 16 mm slice of both halves around one snap point, printed standing | Do they press together with a click? Too hard, too loose, or does something crack? |
 
 ## 2. Full set
@@ -31,16 +44,16 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 | File | Qty | Notes |
 |---|---|---|
 | `3a_switch_plate_14.0_option_B.stl` / `3b_switch_plate_14.1_option_B.stl` | 1, option B only | Option A doesn't need a plate any more (see below). Use whichever hole size won on T3. |
-| `4_key.stl` | 1 | Prints **top up**, standing on its skirt rim, so the dished top is the clean last surface. Supports **on**: tree, on build plate only, inside the key only. Use a 3 mm brim and 0.08 mm Extra Fine. Since v25 it flares to 16.2 mm at the bottom, so it fits from inside the shell (see BUILD.md). |
-| `5_cable_boot_TPU-or-PLA.stl` | 1 | |
+| `4_key.stl` | 1 | Prints **top up**, standing on its skirt rim, so the dished top is the clean last surface. Supports **on**: tree, on build plate only, inside the key only. Use a 3 mm brim and 0.08 mm Extra Fine. It flares to 15.9 mm at the bottom, so it fits from inside the shell (see BUILD.md). |
+| `5_cable_boot_TPU-or-PLA.stl` | 1 | Both halves of the split boot, wide ends down. Use TPU for flex or PLA for a fit test. |
 
 ### Switch mount (since v26)
 
 ![switch in the back half's ledges](T5_button_fit_check.jpg)
 
 - **Option A:** the switch plate is built into the back half. Two 1.5 mm ledges, one on each side where the switch's clips are, with a 14.1 mm gap between them. Small lips at both ends of each ledge form a nook that the switch's top flange drops into, so it can't slide along the tube. Nothing to print separately.
-- **v27, after the first fit check:** the switch and key sit 1 mm deeper (the key now stands 2.5 mm proud), the key cutout has 0.5 mm of clearance all round instead of 0.3 mm so the key doesn't rub on its way back up. The switch pins keep about 0.7 mm of room in front of the back wall (v28: the recess there was removed). The key part itself is unchanged: no need to reprint it.
-- **Option B:** the ledges' lips stick out 0.95 mm past the split face, so a half lying on that face can't have them. Option B keeps the separate square plate.
+- **v29:** Reprint the key with the new test section. The skirt and socket start on the bed together. The key sits 2.5 mm proud with a nominal 0.5 mm opening clearance. A curved pocket behind the pins gives about 1.06 mm minimum clearance to the reference pins before soldering.
+- **Option B:** the ledges' lips project past the split face, so a half lying on that face can't have them. Option B keeps the separate square plate.
 - **Why 14.1 mm:** both 14.0 and 14.1 clicked in on T3, which was printed flat. Here the ledges print standing, so 14.1 leaves room for a little sag.
 
 ### How the halves close
@@ -78,7 +91,7 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 | Part | Qty |
 |---|---|
 | M2 heat-set inserts, about 3.2 mm across × 4 mm long (optional now that the halves snap) | 2 |
-| M2 × 16 mm screws (button or pan head, 4 mm head) | 2 |
+| M2 × 14 mm screws (button or pan head, 4 mm head) | 2 |
 | 3 mm diffused LED, ideally white or purple, with a resistor (about 220 Ω at 3.3 V) | 1 |
 | Thin silicone wire, 28–30 AWG | About 7 short lengths |
 | Open-cell foam disc, about 19 mm across × 1.5 mm, cut from the BerryBase windscreen | 1 |
@@ -87,9 +100,8 @@ Press the inserts with a soldering iron (180–190 °C for PLA, about 220 °C fo
 
 ## Known limits of this test version
 
-- **Key underside:** the stem socket and the clearance over the switch housing are first guesses. T2 tells us the socket size. Measuring a real switch (stem height above the housing, housing top size, housing height above the plate) lets me fix the rest.
+- **Key fit:** use T2 to check the socket and T5 to check full travel. MX-compatible switches can have different shoulder heights.
 - **Plug housing:** the cable stop block assumes a 12 × 6.5 × 18 mm plug housing. Measure your cable's and tell me.
 - **Snap force:** the tongue, groove and snap bumps are first guesses. T4 tells us whether to loosen or tighten them.
-- **Firmware:** the LED behind the window needs its own pin in the firmware, a small change once you've wired it.
 
 See `cad/DFM.md` for the full printability review.

@@ -1,10 +1,4 @@
-"""Concept CAD for the two shortlisted Chut shapes: the stick and the walkie-talkie.
-
-Exterior shells only: hollow two-part housings with the grille, button cap,
-cable exit with a strain-relief boot, LED window and screw holes. The USB-C
-cable is captive: its plug sits inside the housing in the board's socket, and
-only the cable leaves through the boot. Internal mounts (switch plate,
-board pocket, mic gasket) come once the real parts are measured.
+"""Parametric model of the Chut stick, its mounts and reference hardware.
 
 Coordinates: X = width, Y = depth (front face toward -Y, facing the user),
 Z = up (top end, where the grille is, toward +Z). Units: mm.
@@ -123,6 +117,7 @@ MX_SHOULDER_TOP = 6.75         # stem shoulder (6.7 x 5.1) under the cross
 MX_STEM_TOP = 10.44            # tip of the 4 mm cross
 MX_TRAVEL = 4.0
 MX_FLANGE = 15.6               # housing's top flange, sits on the plate
+MX_SOCKET = (4.15, 1.35)  # cross span and arm thickness, also used by T2
 PLATE_HOLE = 14.1              # switch hole; 14.0 and 14.1 both clicked in flat (T3), 14.1 for the upright print
 _mx_cache = {}
 
@@ -156,14 +151,17 @@ def _profile_loft(plane, sections):
 
 
 def flared_key(plane, length, width, top_h, flare_h, skirt_h, flare=0.45, corner=2.6, wall=1.2,
-               top_gap=0.25, socket_w=4.15, socket_t=1.35, taper_h=2.0, shrink=2.4, dish=0.45):
+               top_gap=0.25, socket=MX_SOCKET, shrink=2.4, dish=0.45):
     """Key whose side walls flare outward below the tube surface, parallel-ish to
     the switch housing's taper, so the skirt can reach deep into the tube wall
     (hiding the underside) and still clear the housing over the full 4 mm.
     Heights are above the plate top: top_h (key top), flare_h (where the sides
     start to flare, at the tube surface), skirt_h (bottom of the skirt)."""
     wide = width + 2 * flare * (flare_h - skirt_h)
-    wn = wall * math.sqrt(1 + flare * flare)                  # wall measured across, on the flared part
+    # Leave two 0.4 mm nozzle lines along the lower sides. The MX housing
+    # reaches the flare at full travel. Keep the roof and end walls thicker.
+    side_wall = 0.9
+    wn = side_wall * math.sqrt(1 + flare * flare)
     # Visible part: one gentle keycap taper from the tube surface to the top
     # (as in v16-v19); below the surface, the hidden flare.
     outer = _profile_loft(plane, [
@@ -174,7 +172,7 @@ def flared_key(plane, length, width, top_h, flare_h, skirt_h, flare=0.45, corner
     k = (ceiling - flare_h) / (top_h - flare_h)
     inner = _profile_loft(plane, [
         (skirt_h - 0.5, length - 2 * wall, wide - 2 * wn + 2 * flare * 0.5, corner - 1.2),
-        (flare_h, length - 2 * wall, width - 2 * wall, corner - 1.2),
+        (flare_h, length - 2 * wall, width - 2 * side_wall, corner - 1.2),
         (ceiling, length - 2 * wall - shrink * k, width - 2 * wall - shrink * k, max(corner - 1.6, 0.6))])
     key = outer - inner
     dish_r = 30.0
@@ -184,13 +182,14 @@ def flared_key(plane, length, width, top_h, flare_h, skirt_h, flare=0.45, corner
         key = chamfer_fn(key.edges().filter_by(lambda e: (e.center() - plane.origin).dot(n) > top_h - dish - 0.6), length=0.5)
     except Exception:
         pass
-    post_h = ceiling - (MX_SHOULDER_TOP + 0.1)
+    post_h = ceiling - skirt_h
     with BuildPart() as po:
-        with BuildSketch(plane.offset(MX_SHOULDER_TOP + 0.1)):
+        with BuildSketch(plane.offset(skirt_h)):
             RectangleRounded(6.6, 5.0, 1.2)
         extrude(amount=post_h + 0.01)
-    sock_h = MX_STEM_TOP + top_gap - (MX_SHOULDER_TOP + 0.1)
-    cross = plane.location * Pos(0, 0, MX_SHOULDER_TOP + 0.1 + sock_h / 2 - 0.01) * (Box(socket_w, socket_t, sock_h) + Box(socket_t, socket_w, sock_h))
+    sock_h = MX_STEM_TOP + top_gap - skirt_h
+    socket_w, socket_t = socket
+    cross = plane.location * Pos(0, 0, skirt_h + sock_h / 2 - 0.01) * (Box(socket_w, socket_t, sock_h) + Box(socket_t, socket_w, sock_h))
     return key + po.part - cross, wide
 
 
@@ -266,9 +265,11 @@ def cable_exit(shell):
     """Round hole in the bottom end plus a tapered strain-relief boot."""
     shell = shell - (Pos(0, 0, -1) * Cylinder(2.3, WALL + 2,
                                              align=(Align.CENTER, Align.CENTER, Align.MIN)))
-    boot = Cone(3.6, 2.1, 9.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    boot = Cone(3.6, 2.6, 9.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
     boot = Pos(0, 0, 0) * Rot(180, 0, 0) * boot          # points down, out of the bottom end
-    boot = boot - (Rot(180, 0, 0) * Cylinder(1.65, 12, align=(Align.CENTER, Align.CENTER, Align.MIN)))
+    # Two half sleeves can be fitted around a terminated USB cable.
+    boot = boot - (Pos(0, 0, -4.5) * Cylinder(CABLE_D / 2 + 0.15, 11))
+    boot = boot - (Pos(0, 0, -4.5) * Box(10, SEAM_GAP, 11))
     return shell, boot
 
 
@@ -301,7 +302,6 @@ KEY_SINK = 1.0       # v27: switch and key sit 1 mm deeper than v26 (T5 fit chec
 PLATE_FRONT = 0.8 - KEY_SINK   # switch plate top, mm in front of the axis
 KEY_PROUD = 3.5 - KEY_SINK     # key top above the tube
 KEY_FLARE = 0.45     # key sides flare 0.45 mm outward per mm downward below the tube surface (housing tapers at ~0.57)
-KEY_SKIRT_FROM_AXIS = 7.3 - KEY_SINK   # skirt bottom, mm in front of the axis: ~2.5 mm below the tube surface at the key's edge
 
 
 def section(profile, a):
@@ -516,7 +516,8 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         corner = min(2.6, kw / 2 - 1.0)
         top_h = R + proud - floor                                   # key top above the plate
         flare_h = math.sqrt(R * R - (kw / 2) ** 2) - KEY_SINK - floor   # where the key starts to flare: the tube surface at the key's edge, before v27
-        skirt_h = KEY_SKIRT_FROM_AXIS - floor
+        # Put the socket and skirt on the same first layer when printed top up.
+        skirt_h = MX_SHOULDER_TOP + 0.1
         cap, wide = flared_key(kplane, kl, kw, top_h, flare_h, skirt_h, flare=KEY_FLARE, corner=corner)
         shell = shell - flared_opening(kplane, kl, kw, wide, flare_h, skirt_h, corner=corner)
     elif key == "square":
@@ -526,7 +527,6 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         shell = key_well(shell, kplane, well_w=19.0, well_l=19.0, depth_out=12, round_well=True)
         cap = round_keycap(cap_plane, height=CAP_TOTAL_H)
     switch = mx_switch(kplane)
-    switch_parts = (mx_switch(kplane, "housing"), mx_switch(kplane, "stem"))
 
     # LED above the key, between the key and the grille, clear of the fingers
     led_z = btn_z + btn_h / 2 + 9.0
@@ -542,31 +542,42 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         ri = R - WALL                                   # inner radius, 10 mm
         disk = lambda z0, h, r=ri: Pos(0, 0, z0) * Cylinder(r, h, align=(Align.CENTER, Align.CENTER, Align.MIN))
 
-        # Bottom: cable passes a rib that also stops the plug overmold, so a
-        # pull on the cable loads the housing, not the board's USB socket.
-        # Solid from the bottom wall up, so it needs no support when printed standing.
-        rib_top = 7.9
-        shell = shell + (disk(WALL - 0.1, rib_top - WALL + 0.1) - (Pos(0, 0, 0) * Cylinder(CABLE_D / 2 + 0.3, 20, align=(Align.CENTER, Align.CENTER, Align.MIN))))
-
         # Board: XIAO lying flat, back face on two rails in the back half,
         # USB-C facing down into the captive plug.
         xiao_z0, xiao_yb = 6.0 + PLUG_L + 3.0, 0.7    # board's front face 0.3 mm past the seam, so the front half's clips stay on their side
         y_usb = xiao_yb - XIAO_T - 1.6
         plug = usb_plug(xiao_z0 + 3.6 - 1.0 - 7.3 / 2, y_usb)       # tongue fully in the receptacle
+        # Leave 0.3 mm under the overmold. A slot open to the seam lets
+        # the cable bend from the offset USB plug to the centred exit.
+        stop_top = plug.bounding_box().min.Z - 0.3
+        stop = disk(WALL - 0.1, stop_top - WALL + 0.1)
+        radius = CABLE_D / 2 + 0.45
+        channel = Pos(0, y_usb / 2, 0) * Box(2 * radius, abs(y_usb), 20)
+        for y in (y_usb, 0):
+            channel += Pos(0, y, 0) * Cylinder(radius, 20)
+        shell += stop - channel
+
         board = xiao_board(xiao_z0, xiao_yb)
         for sx in (-1, 1):
-            rail = Pos(sx * 8.0, xiao_yb + 3.0, xiao_z0 + XIAO_L / 2) * Box(3.2, 6.0, XIAO_L - 2.0)
+            # Extend each rail to the board end. The small stop above it
+            # prints on the rail instead of spanning the empty bore.
+            rail_z = xiao_z0 + XIAO_L / 2 + 0.5
+            rail = Pos(sx * 8.0, xiao_yb + 3.0, rail_z) * Box(3.2, 6.0, XIAO_L - 1.0)
+            rail += Pos(sx * 8.0, 2.0, xiao_z0 + XIAO_L + 1.4) * Box(3.2, 4.0, 2.8)
             # foot down to the split face, outside the board edge, so the rail grows from the bed
-            rail = rail + Pos(sx * 9.5, xiao_yb / 2, xiao_z0 + XIAO_L / 2) * Box(0.8, xiao_yb + 0.2, XIAO_L - 2.0)
+            rail = rail + Pos(sx * 9.5, xiao_yb / 2, rail_z) * Box(0.8, xiao_yb + 0.2, XIAO_L - 1.0)
             shell = shell + (rail & disk(0, L))
             clip = Pos(sx * 8.3, xiao_yb - XIAO_T - 3.0, xiao_z0 + XIAO_L / 2) * Box(1.4, 6.0, 6.0)
             shell = shell + (clip & disk(0, L))
-        shell = shell + (Pos(0, 3.0, xiao_z0 + XIAO_L + 1.4) * Box(14.0, 6.0, 2.8) & disk(0, L))   # end stop, from the split face
 
         plate_t = 1.5
         # Pocket in the back half around the switch body: the pointed-arch ceiling
         # pinches in behind a deep switch (wall stays >= 1.3 mm here).
         shell = shell - (Pos(0, 3.5, btn_z) * Box(16.2, 7.0, 17.2))
+        # Extra clearance for solder at the two MX pins. Follow the tube
+        # radius to leave at least 1.2 mm of material behind the pocket.
+        pin_pocket = Pos(0, 8, btn_z) * Box(14.4, 6, 17.2)
+        shell -= pin_pocket & disk(0, L, R - 1.2)
         fused_plate = None
         if plate == "fused":
             # Switch plate built into the back half (v26): only the two sides
@@ -635,8 +646,10 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         shell = shell - (Pos(0, -2.0, z) * Rot(90, 0, 0) * Cylinder(1.6, 4.0))      # M2 insert, 3.2 mm hole
         shell = shell - (Pos(0, R / 2, z) * Rot(90, 0, 0) * Cylinder(1.1, R))       # screw clearance
         shell = shell - (Pos(0, R - 0.4, z) * Rot(90, 0, 0) * Cylinder(2.3, 2.0))   # head counterbore
-        screws.append(Pos(0, R - 1.15, z) * Rot(-90, 0, 0) * screw_head(d=4.0))
-        inserts.append(Pos(0, -2.0, z) * Rot(90, 0, 0) * (Cylinder(1.6, 4.0) - Cylinder(0.9, 5.0)))
+        # M2 x 14 from the counterbore floor, with 0.6 mm to the blind end.
+        screw = screw_head(d=4.0) + Pos(0, 0, -7) * Cylinder(1, 14)
+        screws.append(Pos(0, R - 1.4, z) * Rot(-90, 0, 0) * screw)
+        inserts.append(Pos(0, -2.0, z) * Rot(90, 0, 0) * (Cylinder(1.6, 4.0) - Cylinder(1.0, 5.0)))
 
     # Seam: inner bead so the wall is thick enough for a groove, then split.
     j_z0, j_z1 = 4.0, L - 12.0          # stop below the mic pocket (wall is thinned there)

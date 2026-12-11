@@ -62,7 +62,7 @@ The parts sit in a line along the tube, joined by thin wires that run along the 
 | Switch | Any MX-compatible switch. The first build uses a Cherry MX Red, and seven candidates will be compared for feel and noise. |
 | LED | A 3 mm diffused LED, white or purple, with a 100 to 220 Ω resistor |
 | Cable | A thin silicone USB-C to USB-C cable, USB 2.0 |
-| Small parts | 28 to 30 AWG silicone wire, a thin foam disc, and optionally two M2 heat-set inserts with M2 × 16 mm screws |
+| Small parts | 28 to 30 AWG silicone wire, a thin foam disc, and optionally two M2 heat-set inserts with M2 × 14 mm screws |
 
 The microphone is digital, so the controller reads its samples directly over I2S. I2S is a common serial connection for sending audio between chips. The full parts list with prices is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
@@ -96,7 +96,7 @@ ninja -C build    # writes build/chut.uf2
 The shell is a parametric model in [build123d](https://github.com/gumyr/build123d), and the images are rendered in Blender 4.
 
 ```bash
-pip install build123d
+pip install build123d==0.14.0 trimesh
 python3 cad/build_models.py                 # writes cad/out/*.step and *.stl
 python3 cad/export_print.py                 # writes the print files in print/
 blender -b --python cad/render_readme.py    # writes the images in docs/images/
@@ -118,4 +118,4 @@ blender -b --python cad/render_readme.py    # writes the images in docs/images/
 
 ![Four earlier versions side by side, from a white boxy stick to the current dark grey round stick](docs/images/history.jpg)
 
-The design went through 26 versions in CAD, shown from left to right in the strip above. The first version compared a boxy stick with a walkie-talkie shape, in white with an orange key. By version 5 the colours had changed to a dark grey shell with a purple key, and version 10 compared three round sticks with different keys. The rightmost image is version 26, which is the current design. The renders for most versions are in [`cad/renders/history/`](cad/renders/history/).
+The strip shows four earlier iterations of the enclosure. The first version compared a boxy stick with a walkie-talkie shape, in white with an orange key. By version 5 the colours had changed to a dark grey shell with a purple key, and version 10 compared three round sticks with different keys. The rightmost image is version 26. Try the [v29 button test](print/README.md#button-fit-on-the-a1-mini) before printing the full enclosure. The renders for most versions are in [`cad/renders/history/`](cad/renders/history/).

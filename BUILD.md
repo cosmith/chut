@@ -100,13 +100,13 @@ These numbers aren't published anywhere, and the CAD needs them:
    - Lay the foam disc into the pocket.
    - Put the mic board on top, **sound hole toward the grille**, resting on the shelf.
 5. **Cable:**
-   - Thread it through the boot and the bottom hole.
-   - Plug it into the XIAO; the plug housing rests on the stop block.
+   - Plug the cable into the XIAO. Lay the cable in the slot below the plug, curving it gently toward the centre of the exit.
+   - Dry-fit the two boot halves around the cable. Bond each wide end to its own shell half with an adhesive compatible with the printed materials. Keep glue clear of the seam and cable.
 6. **Back half:** lay the XIAO on its rails, components facing the front half.
 7. **Wires:** route them along the sides, past the switch. Tape them down with Kapton if they spring up.
 8. **Close:**
    - Line up the tongue with the groove and press the halves together until they click.
-   - Optionally add the two M2 screws from the back.
+   - Optionally add the two M2 × 14 mm screws from the back.
 9. **Test again:** repeat the phase 1 tests. The key only comes off with the shell open.
 
 **Firmware updates later:** hold the key while plugging in the cable, for about half a second. The RP2350 drive appears; copy the new `.uf2` onto it.
