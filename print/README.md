@@ -1,6 +1,8 @@
 # Test print: Chut stick (v29)
 
-Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the files with `python3 cad/export_print.py`.
+Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the STLs with `python3 cad/export_print.py`. The exporter checks each mesh before replacing the previous file.
+
+Run `python3 cad/check_print.py` to validate the saved STLs and compare the two button-test meshes with the A1 mini project. The check requires at least 3 mm of material over the MX cross and room for both 4 mm brims. If you change the test or key, update the Bambu Studio project separately and run the check again.
 
 ## Button fit on the A1 mini
 

@@ -15,6 +15,7 @@ pico_sdk_init()
 add_executable(chut
     src/main.c
     src/mic.c
+    src/ptt.c
     src/usb_descriptors.c
 )
 

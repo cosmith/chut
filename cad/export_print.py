@@ -5,6 +5,9 @@ Run:  python3 cad/export_print.py      (writes print/*.stl)
 """
 import runpy
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from check_print import check_mesh
 
 from build123d import (Align, Box, Locations, Pos, Rot, Text, extrude, export_stl, BuildSketch,
                        Plane, Location)
@@ -26,16 +29,19 @@ def on_bed(part):
 def save(name, part):
     import trimesh
     part = on_bed(part)
-    path = str(OUT / f"{name}.stl")
-    export_stl(part, path, tolerance=0.01, angular_tolerance=0.1)
-    # Repair tessellation seams (merge duplicate vertices, close pinholes) so
-    # every slicer accepts the file.
-    m = trimesh.load(path)
-    if not m.is_watertight:
-        m.merge_vertices(digits_vertex=4)
-        trimesh.repair.fill_holes(m)
-        trimesh.repair.fix_normals(m)
-        m.export(path)
+    # Keep the last good STL if tessellation, repair or validation fails.
+    with TemporaryDirectory(dir=OUT) as tmp:
+        path = Path(tmp) / f"{name}.stl"
+        export_stl(part, str(path), tolerance=0.01, angular_tolerance=0.1)
+        m = trimesh.load(path)
+        if not m.is_watertight:
+            m.merge_vertices(digits_vertex=4)
+            trimesh.repair.fill_holes(m)
+            trimesh.repair.fix_normals(m)
+            m.export(path)
+            m = trimesh.load(path)
+        check_mesh(name, m)
+        path.replace(OUT / path.name)
     bb = part.bounding_box()
     print(f"{name:28s} {bb.size.X:6.1f} x {bb.size.Y:6.1f} x {bb.size.Z:6.1f} mm  watertight={m.is_watertight}")
 

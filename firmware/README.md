@@ -12,17 +12,17 @@ While the button is held, it holds **Option+Shift+Cmd+V** down (the ChatGPT Mac 
 
 ## What happens when you press
 
-1. **Press:** the shortcut goes down immediately. The audio stays muted for 30 ms, then fades in over 10 ms, so the switch click isn't recorded.
+1. **Press:** after debounce, Chut sends the shortcut. The audio stays muted until USB confirms the press and another 30 ms have elapsed, then fades in over 10 ms, so the switch click isn't recorded.
 2. **Talk:** the audio goes through a 100 Hz high-pass filter (against handling noise and close-talk rumble) and +12 dB of fixed gain. The macOS input volume slider adjusts the gain on top of that.
 3. **Release:** the audio stays live for 250 ms so your last word isn't cut, fades out over 20 ms, and then the shortcut is released.
-4. **Press again:** a press in the first 350 ms after the shortcut is released waits until that time is up. That way two quick presses can't look like ChatGPT's double-tap "hands-free" gesture.
+4. **Press again:** Chut retries a pending release if USB stalls. The 350 ms wait for the next press starts when USB confirms the release. That way two quick presses can't look like ChatGPT's double-tap "hands-free" gesture.
 
 **LED** (the board's user LED):
 
 | LED | Meaning |
 |---|---|
 | Slow blink | Not connected to a computer |
-| On | Shortcut held, mic live |
+| On | Shortcut held, including the opening delay and release tail |
 | Off | Idle |
 
 ## Wiring
@@ -107,14 +107,27 @@ ninja -C build
 
 The output is `build/chut.uf2`. The first configure downloads and builds `picotool`, which the SDK needs to produce RP2350 images.
 
+## Firmware tests
+
+From the repository root, run the timing and audio queue tests on your computer with a C11 compiler.
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror -I firmware/src firmware/tests/test_ptt.c firmware/src/ptt.c -o /tmp/chut-test
+/tmp/chut-test
+```
+
+The tests simulate delayed USB reports, long idle periods, timer wraparound and stream restarts. On hardware, also check that sleep and wake during a press leave the shortcut released when the button is up. Stop and restart recording while idle and listen for stale audio.
+
 ## How it works
 
 | File | What it does |
 |---|---|
 | `src/i2s_in.pio` | PIO program that clocks the mic as I2S master (BCLK 3.072 MHz, 48 kHz frames) and reads 32-bit slots |
 | `src/mic.c` | Two chained DMA channels copy the PIO FIFO into a ring buffer continuously |
-| `src/main.c` | Filtering, gain and gate; the button and shortcut state machine; USB audio and HID callbacks |
+| `src/main.c` | Filtering, gain, gate envelope and USB callbacks |
+| `src/ptt.c` | Button debounce, shortcut reports and gate timing |
+| `src/audio_queue.h` | Buffers samples only while the host records and primes a new stream with silence |
 | `src/usb_descriptors.c` | Composite USB device: UAC2 microphone plus HID keyboard |
 | `src/config.h` | User settings |
 
-The system clock is set to 153.6 MHz so the PIO clock divides exactly to 48 kHz. The mic and USB then run from the same crystal, and the audio never drifts.
+The system clock is set to 153.6 MHz so the PIO clock divides exactly to 48 kHz. The USB host schedules packets on its own clock. The output queue pads short packets with silence and skips excess backlog to bound latency.

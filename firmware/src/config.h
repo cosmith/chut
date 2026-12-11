@@ -2,8 +2,6 @@
 #ifndef PTT_CONFIG_H
 #define PTT_CONFIG_H
 
-#include "class/hid/hid.h"
-
 // ---------------------------------------------------------------------------
 // Pins (GPIO numbers). XIAO RP2350 pad labels in brackets.
 // BCLK and WS must be consecutive GPIOs (WS = BCLK + 1).
