@@ -1,6 +1,6 @@
 # Can the stick be 3D printed?
 
-The v29 A1 mini [button project](../print/Chut-v29-A1-mini.3mf) pairs the upright section with a top-up key. Tree supports go inside the key only. The full shell prints upright as a tied pair (option A) or flat (option B).
+The v30 A1 mini [button project](../print/Chut-v30-A1-mini.3mf) pairs the upright section with a top-up key. Tree supports go inside the key only. The full shell prints upright as a tied pair (option A) or flat (option B).
 
 The assembly uses the Cherry MX reference STEP. Check the real switch, USB plug and board dimensions before committing to a full print.
 

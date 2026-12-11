@@ -115,14 +115,12 @@ sl = Pos(0, 0, 32) * Box(100, 100, 16, align=(Align.CENTER, Align.CENTER, Align.
 save("T4_snap_test_front", parts["front"] & sl)
 save("T4_snap_test_back", Pos(0, 0, 0) * (parts["back"] & sl))
 
-# Button fit check: a 28 mm slice of both halves around the key (z 62..90),
-# standing and paired exactly like option A, so it prints the same way. It has
-# the key cutout, the fused switch ledges and one snap detent (z = 70).
+# The 28 mm button test stands on two separate 4 mm brims. Leave room
+# between them for both brims and the projecting tongue, without ties.
 fc = Pos(0, 0, btn_z - 14) * Box(100, 100, 28, align=(Align.CENTER, Align.CENTER, Align.MIN))
-fc_ties = None
-for tx in (-9.55, 9.55):
-    t = Pos(tx, GAP / 2, btn_z + 4) * Box(0.8, GAP + 0.6, 1.0)
-    fc_ties = t if fc_ties is None else fc_ties + t
-save("T5_button_fit_check", (parts["front"] & fc) + (back_moved & fc) + fc_ties)
+test_gap = 12.0
+test_front = parts["front"] & fc
+test_back = Pos(0, test_gap, 0) * (parts["back"] & fc)
+save("T5_button_fit_check", test_front + test_back)
 
 print("done ->", OUT)

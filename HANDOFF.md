@@ -6,7 +6,7 @@ This brief is for a new Claude Code session on the Mac, with the board plugged i
 
 - **Hardware:** received. XIAO RP2350, Adafruit ICS-43434 I2S mic breakout, Cherry MX Red (plus other switches to compare), 3 mm LED.
 - **Firmware:** in `firmware/`. It builds cleanly, and a prebuilt `firmware/release/chut.uf2` is committed. **It has never run on hardware.** Expect first-boot bugs.
-- **Enclosure:** CAD is at v29 (`cad/build_models.py`), and the print files are in `print/`. The A1 mini button test is in `print/Chut-v29-A1-mini.3mf`.
+- **Enclosure:** CAD is at v29 (`cad/build_models.py`), and the print files are in `print/`. The v30 A1 mini button test is in `print/Chut-v30-A1-mini.3mf`.
 - **Current step:** phase 1 of `BUILD.md`, the bench test: flash the board, wire it on the bench, and test on the Mac.
 
 Read these first:

@@ -4,12 +4,12 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 
 ## Button fit on the A1 mini
 
-Open [Chut-v29-A1-mini.3mf](Chut-v29-A1-mini.3mf) as a project in Bambu Studio. It contains only the 28 mm section and one key. Select your PLA spool, confirm the 0.4 mm nozzle and textured PEI plate, then slice at 100% scale. Both objects use 0.08 mm Extra Fine, four walls and 15% gyroid. Only the key uses tree supports from the build plate. The section has a 4 mm brim and the key has a 3 mm brim.
+Open [Chut-v30-A1-mini.3mf](Chut-v30-A1-mini.3mf) as a project in Bambu Studio. It contains only the 28 mm section and one key. Select your PLA spool, confirm the 0.4 mm nozzle and textured PEI plate, then slice at 100% scale. Both objects use 0.08 mm Extra Fine, four walls and 15% gyroid. Only the key uses tree supports from the build plate. Each shell half has its own 4 mm brim. The key has a 3 mm brim.
 
-![Button test in print orientation](../cad/renders/history/v29_button-fit.png)
+![Button test in print orientation](../cad/renders/history/v30_button-fit.png)
 
-1. Remove both brims and clear the supports from inside the key. Check that the cross socket is clear.
-2. Clip the two thin ties between the shell halves and trim the nubs flush. Keep the long alignment tongues.
+1. Peel the brims off the two separate shell halves and the key.
+2. Remove the supports from inside the key and check that the cross socket is clear.
 3. Click the switch into the back ledges from the open side. Press the key straight onto the stem, then close the front over it.
 4. Press at the centre and both ends. Check for full travel and a clean return. If the socket resists, try T2 before forcing the key.
 
@@ -24,7 +24,7 @@ Open [Chut-v29-A1-mini.3mf](Chut-v29-A1-mini.3mf) as a project in Bambu Studio. 
 | `T1_top_end_test.stl` | Top end only: slits, chamfer, mic pocket | Are the slits clean? Does the mic board drop into the pocket? |
 | `T2_stem_socket_test.stl` | Four cross sockets, numbered 1–4. Socket 2 matches the key at 4.15 × 1.35 mm | Which number grips the stem firmly without cracking? |
 | `T3_plate_hole_test.stl` | Plate holes: 13.9 / 14.0 / 14.1 / 14.2 mm | Which hole does the switch click into and stay in? |
-| `T5_button_fit_check.stl` | A 28 mm slice of both halves around the key, standing and paired like option A, with the switch ledges built into the back half. Snap the two ties at the seam after printing. | Does the switch click into the back half's ledges and sit still? Does the key move freely through the cutout once the two pieces snap together? |
+| `T5_button_fit_check.stl` | A 28 mm slice of both halves around the key, printed upright as separate halves with the switch ledges built into the back half. Use a 4 mm outer brim on each half. | Does the switch click into the back half's ledges and sit still? Does the key move freely through the cutout once the two pieces snap together? |
 | `T4_snap_test_front.stl` + `T4_snap_test_back.stl` | A 16 mm slice of both halves around one snap point, printed standing | Do they press together with a click? Too hard, too loose, or does something crack? |
 
 ## 2. Full set
@@ -52,7 +52,7 @@ Open [Chut-v29-A1-mini.3mf](Chut-v29-A1-mini.3mf) as a project in Bambu Studio. 
 ![switch in the back half's ledges](T5_button_fit_check.jpg)
 
 - **Option A:** the switch plate is built into the back half. Two 1.5 mm ledges, one on each side where the switch's clips are, with a 14.1 mm gap between them. Small lips at both ends of each ledge form a nook that the switch's top flange drops into, so it can't slide along the tube. Nothing to print separately.
-- **v29:** Reprint the key with the new test section. The skirt and socket start on the bed together. The key sits 2.5 mm proud with a nominal 0.5 mm opening clearance. A curved pocket behind the pins gives about 1.06 mm minimum clearance to the reference pins before soldering.
+- **v29 key:** The v30 test section uses the same key. The skirt and socket start on the bed together. The key sits 2.5 mm proud with a nominal 0.5 mm opening clearance. A curved pocket behind the pins gives about 1.06 mm minimum clearance to the reference pins before soldering.
 - **Option B:** the ledges' lips project past the split face, so a half lying on that face can't have them. Option B keeps the separate square plate.
 - **Why 14.1 mm:** both 14.0 and 14.1 clicked in on T3, which was printed flat. Here the ledges print standing, so 14.1 leaves room for a little sag.
 
