@@ -4,6 +4,15 @@ Every STL here is already in its print orientation and sitting on the bed: impor
 
 Run `python3 cad/check_print.py` to validate the saved STLs and compare the two button-test meshes with the A1 mini project. The check requires at least 3 mm of material over the MX cross and room for both 4 mm brims. If you change the test or key, update the Bambu Studio project separately and run the check again.
 
+## Full A1 mini print with an existing keycap
+
+Open [Chut-full-no-keycap-A1-mini.3mf](Chut-full-no-keycap-A1-mini.3mf) as a **project** in Bambu Studio. The plate has the two 118 mm upright shell halves and both cable boot halves. The back includes the switch mount. Use your existing v29/v30 keycap.
+
+- Select your PLA spool, confirm the 0.4 mm nozzle and textured PEI plate, and slice at 100% without rearranging. The PLA cable boot is rigid. For a flexible boot, print the boot separately in TPU.
+- The project uses 0.12 mm High Quality, four walls, 15% gyroid and reduced acceleration. Each shell half has an 8 mm outer brim. Each boot half has a 3 mm brim.
+- These shells print separately with no ties. Keep the build-plate tree supports enabled on the shells for the overhangs. Peel off the brims and remove the trees before fitting the electronics. Check the grille slots and switch ledges for debris.
+- Bambu Studio estimates about 6 hours 6 minutes and 35 g of PLA. The individual STL settings below apply to the other layouts.
+
 ## Button fit on the A1 mini
 
 Open [Chut-v30-A1-mini.3mf](Chut-v30-A1-mini.3mf) as a project in Bambu Studio. It contains only the 28 mm section and one key. Select your PLA spool, confirm the 0.4 mm nozzle and textured PEI plate, then slice at 100% scale. Both objects use 0.08 mm Extra Fine, four walls and 15% gyroid. Only the key uses tree supports from the build plate. Each shell half has its own 4 mm brim. The key has a 3 mm brim.
