@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1370" height="1100" viewBox="0 0 1370 1100"><title>Chut wiring diagram with USB on the right</title>
+<rect x="0" y="0" width="1370" height="1100" rx="0" fill="#f8fafc" stroke="none" stroke-width="1"/>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="58" text-anchor="start" font-size="40" fill="#172c42" font-weight="700">Chut  /  Bench wiring</text>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="99" text-anchor="start" font-size="23" fill="#495f75" font-weight="400">Top view   •   USB-C points right   •   Unplug USB before wiring</text>
+<rect x="455" y="171" width="730" height="220" rx="24" fill="#172c42" stroke="none" stroke-width="1"/>
+<rect x="1160" y="227" width="113" height="106" rx="12" fill="#b3c2cf" stroke="#263e56" stroke-width="3"/>
+<rect x="1258" y="243" width="79" height="74" rx="7" fill="#263e56" stroke="none" stroke-width="1"/>
+<text font-family="DejaVu Sans,sans-serif" x="1214" y="287" text-anchor="middle" font-size="22" fill="#172c42" font-weight="700">USB-C</text>
+<text font-family="DejaVu Sans,sans-serif" x="820" y="291" text-anchor="middle" font-size="31" fill="#fff" font-weight="700">Seeed XIAO RP2350</text>
+<text font-family="DejaVu Sans,sans-serif" x="520" y="235" text-anchor="middle" font-size="24" fill="white" font-weight="700">D6</text>
+<text font-family="DejaVu Sans,sans-serif" x="620" y="235" text-anchor="middle" font-size="24" fill="#a1b3c2" font-weight="700">D5</text>
+<circle cx="620" cy="186" r="10" fill="#52657a" stroke="#b5c3d1" stroke-width="3"/>
+<text font-family="DejaVu Sans,sans-serif" x="720" y="235" text-anchor="middle" font-size="24" fill="#a1b3c2" font-weight="700">D4</text>
+<circle cx="720" cy="186" r="10" fill="#52657a" stroke="#b5c3d1" stroke-width="3"/>
+<text font-family="DejaVu Sans,sans-serif" x="820" y="235" text-anchor="middle" font-size="24" fill="#a1b3c2" font-weight="700">D3</text>
+<circle cx="820" cy="186" r="10" fill="#52657a" stroke="#b5c3d1" stroke-width="3"/>
+<text font-family="DejaVu Sans,sans-serif" x="920" y="235" text-anchor="middle" font-size="24" fill="#a1b3c2" font-weight="700">D2</text>
+<circle cx="920" cy="186" r="10" fill="#52657a" stroke="#b5c3d1" stroke-width="3"/>
+<text font-family="DejaVu Sans,sans-serif" x="1020" y="235" text-anchor="middle" font-size="24" fill="#a1b3c2" font-weight="700">D1</text>
+<circle cx="1020" cy="186" r="10" fill="#52657a" stroke="#b5c3d1" stroke-width="3"/>
+<text font-family="DejaVu Sans,sans-serif" x="1120" y="235" text-anchor="middle" font-size="24" fill="#a1b3c2" font-weight="700">D0</text>
+<circle cx="1120" cy="186" r="10" fill="#52657a" stroke="#b5c3d1" stroke-width="3"/>
+<text font-family="DejaVu Sans,sans-serif" x="520" y="352" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">D7</text>
+<text font-family="DejaVu Sans,sans-serif" x="620" y="352" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">D8</text>
+<text font-family="DejaVu Sans,sans-serif" x="720" y="352" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">D9</text>
+<text font-family="DejaVu Sans,sans-serif" x="820" y="352" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">D10</text>
+<text font-family="DejaVu Sans,sans-serif" x="920" y="352" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">3V3</text>
+<text font-family="DejaVu Sans,sans-serif" x="1020" y="352" text-anchor="middle" font-size="24" fill="#fff" font-weight="700">GND</text>
+<text font-family="DejaVu Sans,sans-serif" x="1120" y="352" text-anchor="middle" font-size="24" fill="#a1b3c2" font-weight="700">5V</text>
+<circle cx="1120" cy="376" r="10" fill="#52657a" stroke="#b5c3d1" stroke-width="3"/>
+<text font-family="DejaVu Sans,sans-serif" x="1120" y="431" text-anchor="middle" font-size="19" fill="#495f75" font-weight="400">Unused</text>
+<rect x="45" y="434" width="264" height="461" rx="18" fill="#172c42" stroke="none" stroke-width="1"/>
+<text font-family="DejaVu Sans,sans-serif" x="68" y="481" text-anchor="start" font-size="23" fill="#fff" font-weight="700">ICS-43434</text>
+<text font-family="DejaVu Sans,sans-serif" x="68" y="511" text-anchor="start" font-size="20" fill="#b5cadc" font-weight="400">I²S mic</text>
+<text font-family="DejaVu Sans,sans-serif" x="268" y="478" text-anchor="end" font-size="23" fill="#fff" font-weight="700">3V</text>
+<text font-family="DejaVu Sans,sans-serif" x="268" y="556" text-anchor="end" font-size="23" fill="#fff" font-weight="700">GND</text>
+<text font-family="DejaVu Sans,sans-serif" x="268" y="634" text-anchor="end" font-size="23" fill="#fff" font-weight="700">BCLK</text>
+<text font-family="DejaVu Sans,sans-serif" x="268" y="712" text-anchor="end" font-size="23" fill="#fff" font-weight="700">DOUT</text>
+<text font-family="DejaVu Sans,sans-serif" x="268" y="790" text-anchor="end" font-size="23" fill="#fff" font-weight="700">LRCL</text>
+<text font-family="DejaVu Sans,sans-serif" x="268" y="868" text-anchor="end" font-size="23" fill="#fff" font-weight="700">SEL</text>
+<circle cx="94" cy="577" r="25" fill="#f8fafc" stroke="#e1ba7d" stroke-width="6"/>
+<circle cx="94" cy="828" r="25" fill="#f8fafc" stroke="#e1ba7d" stroke-width="6"/>
+<path d="M1020 376 V466 H1273 V942 H95" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1020 376 V466 H1273 V942 H95" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M293 548 H377 V942" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M293 548 H377 V942" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M293 860 H377" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="377" cy="860" r="9" fill="#263e56" stroke="none" stroke-width="0"/>
+<path d="M920 376 V438 H425 V470 H293" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M920 376 V438 H425 V470 H293" stroke="#cb3040" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 186 V139 H342 V626 H293" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 186 V139 H342 V626 H293" stroke="#b77a00" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 376 V782 H293" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 376 V782 H293" stroke="#08775c" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M620 376 V704 H293" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M620 376 V704 H293" stroke="#d05816" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M720 376 V649" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M720 376 V649" stroke="#1667c9" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M820 376 V509 H1005 V571" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M820 376 V509 H1005 V571" stroke="#7e45ad" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="520" cy="186" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="520" cy="186" r="10" fill="#b77a00" stroke="#fff" stroke-width="2"/>
+<circle cx="520" cy="376" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="520" cy="376" r="10" fill="#08775c" stroke="#fff" stroke-width="2"/>
+<circle cx="620" cy="376" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="620" cy="376" r="10" fill="#d05816" stroke="#fff" stroke-width="2"/>
+<circle cx="720" cy="376" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="720" cy="376" r="10" fill="#1667c9" stroke="#fff" stroke-width="2"/>
+<circle cx="820" cy="376" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="820" cy="376" r="10" fill="#7e45ad" stroke="#fff" stroke-width="2"/>
+<circle cx="920" cy="376" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="920" cy="376" r="10" fill="#cb3040" stroke="#fff" stroke-width="2"/>
+<circle cx="1020" cy="376" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="1020" cy="376" r="10" fill="#263e56" stroke="#fff" stroke-width="2"/>
+<circle cx="293" cy="470" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="293" cy="470" r="10" fill="#cb3040" stroke="#fff" stroke-width="2"/>
+<circle cx="293" cy="548" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="293" cy="548" r="10" fill="#263e56" stroke="#fff" stroke-width="2"/>
+<circle cx="293" cy="626" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="293" cy="626" r="10" fill="#b77a00" stroke="#fff" stroke-width="2"/>
+<circle cx="293" cy="704" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="293" cy="704" r="10" fill="#d05816" stroke="#fff" stroke-width="2"/>
+<circle cx="293" cy="782" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="293" cy="782" r="10" fill="#08775c" stroke="#fff" stroke-width="2"/>
+<circle cx="293" cy="860" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="293" cy="860" r="10" fill="#263e56" stroke="#fff" stroke-width="2"/>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="175" text-anchor="start" font-size="27" fill="#b77a00" font-weight="700">D6  →  BCLK</text>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="223" text-anchor="start" font-size="27" fill="#08775c" font-weight="700">D7  →  LRCL</text>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="271" text-anchor="start" font-size="27" fill="#d05816" font-weight="700">D8  ←  DOUT</text>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="330" text-anchor="start" font-size="25" fill="#cb3040" font-weight="700">Use 3.3 V only</text>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="367" text-anchor="start" font-size="21" fill="#495f75" font-weight="400">Follow the mic labels.</text>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="395" text-anchor="start" font-size="21" fill="#495f75" font-weight="400">Wire colors may differ.</text>
+<text font-family="DejaVu Sans,sans-serif" x="743" y="561" text-anchor="start" font-size="25" fill="#1667c9" font-weight="700">D9</text>
+<text font-family="DejaVu Sans,sans-serif" x="743" y="592" text-anchor="start" font-size="24" fill="#172c42" font-weight="700">Button</text>
+<path d="M720 754 V942" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M720 754 L785 657" stroke="#1667c9" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="720" cy="649" r="11" fill="white" stroke="#1667c9" stroke-width="6"/>
+<circle cx="720" cy="754" r="11" fill="white" stroke="#263e56" stroke-width="6"/>
+<text font-family="DejaVu Sans,sans-serif" x="747" y="801" text-anchor="start" font-size="19" fill="#495f75" font-weight="400">Normally</text>
+<text font-family="DejaVu Sans,sans-serif" x="747" y="825" text-anchor="start" font-size="19" fill="#495f75" font-weight="400">open</text>
+<text font-family="DejaVu Sans,sans-serif" x="1029" y="519" text-anchor="start" font-size="24" fill="#7e45ad" font-weight="700">D10</text>
+<rect x="987" y="565" width="36" height="95" rx="8" fill="#ede6fa" stroke="#7e45ad" stroke-width="4"/>
+<text font-family="DejaVu Sans,sans-serif" x="1045" y="620" text-anchor="start" font-size="24" fill="#7e45ad" font-weight="700">220 Ω</text>
+<path d="M1005 662 V730" stroke="#7e45ad" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1005 790 V942" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M968 729 H1042 L1005 788 Z" fill="#7e45ad"/>
+<path d="M970 790 H1040" stroke="#263e56" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1041 748 l24 -24 m-12 0 h12 v12 M1058 771 l24 -24 m-12 0 h12 v12" stroke="#7e45ad" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="DejaVu Sans,sans-serif" x="1040" y="701" text-anchor="start" font-size="20" fill="#7e45ad" font-weight="700">+  Long leg</text>
+<text font-family="DejaVu Sans,sans-serif" x="1040" y="830" text-anchor="start" font-size="20" fill="#263e56" font-weight="700">−  Short leg</text>
+<text font-family="DejaVu Sans,sans-serif" x="1040" y="880" text-anchor="start" font-size="22" fill="#495f75" font-weight="700">Optional LED</text>
+<text font-family="DejaVu Sans,sans-serif" x="401" y="865" text-anchor="start" font-size="20" fill="#495f75" font-weight="400">Optional jumper</text>
+<circle cx="377" cy="942" r="10" fill="#263e56" stroke="none" stroke-width="0"/>
+<circle cx="720" cy="942" r="10" fill="#263e56" stroke="none" stroke-width="0"/>
+<circle cx="1005" cy="942" r="10" fill="#263e56" stroke="none" stroke-width="0"/>
+<text font-family="DejaVu Sans,sans-serif" x="92" y="922" text-anchor="start" font-size="22" fill="#263e56" font-weight="700">Shared GND rail</text>
+<rect x="44" y="983" width="1282" height="88" rx="16" fill="#e5effb" stroke="none" stroke-width="1"/>
+<text font-family="DejaVu Sans,sans-serif" x="68" y="1018" text-anchor="start" font-size="23" fill="#1667c9" font-weight="700">Button test</text>
+<text font-family="DejaVu Sans,sans-serif" x="253" y="1018" text-anchor="start" font-size="22" fill="#172c42" font-weight="400">Use diagonally opposite legs on a 4-pin tactile switch.</text>
+<text font-family="DejaVu Sans,sans-serif" x="68" y="1050" text-anchor="start" font-size="22" fill="#172c42" font-weight="400">With USB unplugged, D9 to GND should be open at rest and near 0 Ω when pressed.</text>
+</svg>

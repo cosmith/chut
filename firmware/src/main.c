@@ -1,11 +1,11 @@
-// Push-to-talk USB mic.
+// Chut: push-to-talk USB mic.
 //
 // The device is a USB microphone plus a USB keyboard. While the button is
 // held it holds the dictation shortcut down and its audio is live; otherwise
 // it sends silence. See config.h for pins, the shortcut and timings.
 
 #include <math.h>
-#include <string.h>
+#include <stddef.h>
 
 #include "pico/stdlib.h"
 #include "pico/bootrom.h"
@@ -14,18 +14,14 @@
 
 #include "config.h"
 #include "mic.h"
+#include "audio_queue.h"
+#include "ptt.h"
 
 // ---------------------------------------------------------------------------
 // Output ring: processed 16-bit samples waiting to go out over USB
 // ---------------------------------------------------------------------------
-#define SAMPLES_PER_MS  (MIC_SAMPLE_RATE / 1000u)   // 48
-#define OUT_RING        2048u                       // power of two
-static int16_t  out_ring[OUT_RING];
-static uint32_t out_wr, out_rd;
-static int16_t  usb_packet[SAMPLES_PER_MS];
-static bool     streaming;
-
-static inline uint32_t out_fill(void) { return out_wr - out_rd; }
+static audio_queue_t output;
+static int16_t usb_packet[SAMPLES_PER_MS];
 
 // ---------------------------------------------------------------------------
 // Host-controlled audio state (macOS input volume and mute)
@@ -70,11 +66,12 @@ static inline float highpass(float x) {
 }
 
 static float env;                  // gate envelope, 0..1
-static float env_target;
+
 static const float env_step_in  = 1.0f / (FADE_IN_MS  * SAMPLES_PER_MS);
 static const float env_step_out = 1.0f / (FADE_OUT_MS * SAMPLES_PER_MS);
 
 static void process_audio(void) {
+    float env_target = ptt_gate_open() ? 1.0f : 0.0f;
     static int32_t l[64], r[64];
     uint32_t n;
     while ((n = mic_read(l, r, 64)) > 0) {
@@ -97,8 +94,7 @@ static void process_audio(void) {
             if (y > 0.99997f) y = 0.99997f;
             if (y < -1.0f) y = -1.0f;
 
-            // Drop samples if USB isn't taking them (stream closed)
-            if (out_fill() < OUT_RING) out_ring[out_wr++ & (OUT_RING - 1u)] = (int16_t)(y * 32767.0f);
+            audio_queue_push(&output, (int16_t)(y * 32767.0f));
         }
     }
 }
@@ -106,14 +102,6 @@ static void process_audio(void) {
 // ---------------------------------------------------------------------------
 // Button, shortcut and gate state machine (runs every millisecond)
 // ---------------------------------------------------------------------------
-typedef enum { ST_IDLE, ST_ACTIVE, ST_TAIL, ST_CLOSING } state_t;
-
-static state_t  state = ST_IDLE;
-static bool     btn_stable, btn_last_raw;
-static uint32_t btn_since;
-static uint32_t open_at, tail_end, close_end, keyup_at;
-static bool     key_down, key_sent;
-
 #ifdef PICO_DEFAULT_LED_PIN
 #ifdef PICO_DEFAULT_LED_PIN_INVERTED
 #define LED_ON_LEVEL 0
@@ -139,54 +127,42 @@ static void led_set(bool on) {
 static bool button_raw(void) { return !gpio_get(PIN_BUTTON); }   // pressed = pulled to GND
 
 static void ui_tick(uint32_t now) {
-    bool raw = button_raw();
-    if (raw != btn_last_raw) { btn_last_raw = raw; btn_since = now; }
-    if (now - btn_since >= DEBOUNCE_MS) btn_stable = raw;
-
-    switch (state) {
-    case ST_IDLE:
-        if (btn_stable && (int32_t)(now - (keyup_at + REPRESS_GUARD_MS)) >= 0) {
-            key_down = true;
-            open_at = now + GATE_OPEN_DELAY_MS;
-            state = ST_ACTIVE;
-        }
-        break;
-    case ST_ACTIVE:
-        if ((int32_t)(now - open_at) >= 0) env_target = 1.0f;
-        if (!btn_stable) { tail_end = now + RELEASE_TAIL_MS; state = ST_TAIL; }
-        break;
-    case ST_TAIL:
-        if (btn_stable) { state = ST_ACTIVE; break; }
-        if ((int32_t)(now - tail_end) >= 0) {
-            env_target = 0.0f;
-            close_end = now + FADE_OUT_MS + KEYUP_EXTRA_MS;
-            state = ST_CLOSING;
-        }
-        break;
-    case ST_CLOSING:
-        if (btn_stable) { state = ST_ACTIVE; break; }
-        if ((int32_t)(now - close_end) >= 0) {
-            key_down = false;
-            keyup_at = now;
-            state = ST_IDLE;
-        }
-        break;
+    ptt_report_t report = ptt_tick(now, button_raw());
+    if (report != PTT_NONE && tud_hid_ready()) {
+        bool down = report == PTT_PRESS;
+        uint8_t keys[6] = {down ? HOTKEY_KEYCODE : 0};
+        // A busy endpoint or failed transfer leaves the request pending.
+        tud_hid_keyboard_report(0, down ? HOTKEY_MODIFIERS : 0, keys);
     }
-
-#if !GATE_AUDIO
-    env_target = 1.0f;
-#endif
-
-    // LED: on while the shortcut is held; slow blink while not connected
-    if (!tud_mounted()) led_set((now / 500u) & 1u);
-    else led_set(key_down);
+    led_set(tud_mounted() ? ptt_held() : ((now / 500u) & 1u));
 }
 
-static void hid_tick(void) {
-    if (key_sent == key_down || !tud_hid_ready()) return;
-    uint8_t keys[6] = {0};
-    if (key_down) keys[0] = HOTKEY_KEYCODE;
-    if (tud_hid_keyboard_report(0, key_down ? HOTKEY_MODIFIERS : 0, keys)) key_sent = key_down;
+void tud_hid_report_complete_cb(uint8_t instance, uint8_t const *report, uint16_t len) {
+    (void)instance;
+    // The only input report is a keyboard report without a report ID.
+    if (len == sizeof(hid_keyboard_report_t)) {
+        bool down = report[offsetof(hid_keyboard_report_t, keycode)] != 0;
+        ptt_report_complete(to_ms_since_boot(get_absolute_time()), down);
+    }
+}
+
+static void reset_session(void) {
+    ptt_reset();
+    env = 0.0f;
+    audio_queue_reset(&output, false);
+}
+
+void tud_mount_cb(void) { reset_session(); }
+void tud_umount_cb(void) { reset_session(); }
+
+static void discard_audio(void) {
+    audio_queue_reset(&output, output.streaming);
+    tud_audio_clear_ep_in_ff();
+}
+
+void tud_resume_cb(void) {
+    // Drop samples accumulated during sleep, but preserve any pending key-up.
+    discard_audio();
 }
 
 // ---------------------------------------------------------------------------
@@ -224,7 +200,6 @@ int main(void) {
     tud_init(BOARD_TUD_RHPORT);
 
     uint32_t last_ms = to_ms_since_boot(get_absolute_time());
-    keyup_at = last_ms - REPRESS_GUARD_MS;
 
     while (true) {
         tud_task();
@@ -235,7 +210,6 @@ int main(void) {
             last_ms = now;
             ui_tick(now);
         }
-        hid_tick();
     }
 }
 
@@ -247,15 +221,7 @@ int main(void) {
 bool tud_audio_tx_done_pre_load_cb(uint8_t rhport, uint8_t func_id, uint8_t ep_in, uint8_t cur_alt_setting) {
     (void)rhport; (void)func_id; (void)ep_in; (void)cur_alt_setting;
 
-    // Keep latency bounded: if too much has piled up, skip ahead.
-    if (out_fill() > 8u * SAMPLES_PER_MS) out_rd = out_wr - 3u * SAMPLES_PER_MS;
-
-    uint32_t avail = out_fill();
-    for (uint32_t i = 0; i < SAMPLES_PER_MS; i++) {
-        usb_packet[i] = (i < avail) ? out_ring[(out_rd + i) & (OUT_RING - 1u)] : 0;
-    }
-    out_rd += (avail < SAMPLES_PER_MS) ? avail : SAMPLES_PER_MS;
-
+    audio_queue_packet(&output, usb_packet);
     tud_audio_write(usb_packet, sizeof(usb_packet));
     return true;
 }
@@ -265,15 +231,14 @@ bool tud_audio_set_itf_cb(uint8_t rhport, tusb_control_request_t const *p_reques
     uint8_t itf = TU_U16_LOW(p_request->wIndex);
     uint8_t alt = TU_U16_LOW(p_request->wValue);
     if (itf == 1) {
-        streaming = (alt != 0);
-        out_rd = out_wr;   // start fresh
+        audio_queue_reset(&output, alt != 0);
     }
     return true;
 }
 
 bool tud_audio_set_itf_close_EP_cb(uint8_t rhport, tusb_control_request_t const *p_request) {
     (void)rhport; (void)p_request;
-    streaming = false;
+    audio_queue_reset(&output, false);
     return true;
 }
 
@@ -290,6 +255,7 @@ bool tud_audio_set_req_entity_cb(uint8_t rhport, tusb_control_request_t const *p
     case AUDIO_FU_CTRL_MUTE:
         TU_VERIFY(p_request->wLength == sizeof(audio_control_cur_1_t));
         host_mute[channel] = ((audio_control_cur_1_t *)buf)->bCur;
+        if (host_mute[channel]) discard_audio();
         return true;
     case AUDIO_FU_CTRL_VOLUME: {
         TU_VERIFY(p_request->wLength == sizeof(audio_control_cur_2_t));

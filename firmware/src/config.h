@@ -1,8 +1,6 @@
-// User settings for the push-to-talk mic. Change these, rebuild, reflash.
+// User settings for Chut, the push-to-talk mic. Change these, rebuild, reflash.
 #ifndef PTT_CONFIG_H
 #define PTT_CONFIG_H
-
-#include "class/hid/hid.h"
 
 // ---------------------------------------------------------------------------
 // Pins (GPIO numbers). XIAO RP2350 pad labels in brackets.

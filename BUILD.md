@@ -1,4 +1,4 @@
-# Building the PTT mic
+# Building Chut
 
 Three phases, with a working check at the end of each:
 
@@ -22,12 +22,20 @@ Don't skip phase 1. Every fault is easier to fix while the joints are still reac
 ### 1. Flash the board, before soldering anything
 
 1. Hold **BOOT** on the XIAO and plug it into the Mac. A drive called **RP2350** appears.
-2. Copy `firmware/release/ptt_mic.uf2` onto it. The board reboots and the drive disappears.
+2. Copy `firmware/release/chut.uf2` onto it. The board reboots and the drive disappears.
 3. The board's LED should now blink slowly, then go off once the Mac recognises it.
 4. If macOS opens the **Keyboard Setup Assistant**, close it.
-5. In **System Settings > Sound > Input**, check that **PTT Mic** is listed.
+5. In **System Settings > Sound > Input**, check that **Chut** is listed.
 
-If PTT Mic is listed, the USB side works. Unplug before soldering.
+If Chut is listed, the USB side works. Unplug before soldering.
+
+### Breadboard wiring
+
+![Top view of the XIAO RP2350 with USB on the right, wired to an ICS-43434, a button and an optional LED](docs/figures/chut-bench-wiring.svg)
+
+Disconnect USB before moving wires. Connect the XIAO GND pin to the same ground rail as the microphone and the switch. Wire colors in the drawing identify signals. The [Adafruit breakout](https://github.com/adafruit/Adafruit-I2S-MEMS-Microphone-Breakout-PCB) has a 47 kΩ pull-down on SEL, so the jumper to ground is optional on that board.
+
+If Chut appears in Sound but the meter stays flat, unplug USB and hold the external switch while reconnecting. Keep holding for one second. The Chut firmware should open the RP2350 drive if D9 reads low. Unplug and reconnect with the button released to resume normal use. Select Chut and hold the button while speaking.
 
 ### 2. Cut the wires to their final lengths
 
@@ -59,7 +67,7 @@ Do **not** snap the switch into a plate yet; that comes in phase 3.
 
 ### 4. Test on the Mac
 
-1. **Recording:** plug in, open QuickTime Player > New Audio Recording, and pick **PTT Mic**.
+1. **Recording:** plug in, open QuickTime Player > New Audio Recording, and pick **Chut**.
    - Without pressing the switch, the level meter stays flat.
    - Hold the switch and speak softly about 2 cm from the mic's hole. The level moves.
    - Record a few seconds and play it back. There should be no click at the start, and your last word shouldn't be cut.
@@ -90,22 +98,23 @@ These numbers aren't published anywhere, and the CAD needs them:
 
 1. **Inserts (optional):** if you're using screws, press the two M2 heat-set inserts into the front-half bosses with the iron at 180–190 °C for PLA.
 2. **Switch and key:**
-   - Click the switch into the switch plate, from the side the key goes on.
+   - Click the switch into the two ledges in the back half, from the open side, so its flange sits in the nook between the lips. (Option B: click it into the separate square plate instead.)
    - Press the key onto the switch stem now. The key flares out below the tube surface, so it can't go in through the cutout from outside.
 3. **Front half:**
-   - From inside, feed the key up through the cutout, then lower the plate onto its four ribs.
+   - Option A: nothing to do here; the key goes through the cutout when you close the halves in step 8.
+   - Option B: from inside, feed the key up through the cutout, then lower the plate onto its four ribs.
    - Push the LED into the window from inside, with a drop of hot glue behind it.
 4. **Top end:**
    - Lay the foam disc into the pocket.
    - Put the mic board on top, **sound hole toward the grille**, resting on the shelf.
 5. **Cable:**
-   - Thread it through the boot and the bottom hole.
-   - Plug it into the XIAO; the plug housing rests on the stop block.
+   - Plug the cable into the XIAO. Lay the cable in the slot below the plug, curving it gently toward the centre of the exit.
+   - Dry-fit the two boot halves around the cable. Bond each wide end to its own shell half with an adhesive compatible with the printed materials. Keep glue clear of the seam and cable.
 6. **Back half:** lay the XIAO on its rails, components facing the front half.
 7. **Wires:** route them along the sides, past the switch. Tape them down with Kapton if they spring up.
 8. **Close:**
    - Line up the tongue with the groove and press the halves together until they click.
-   - Optionally add the two M2 screws from the back.
+   - Optionally add the two M2 × 14 mm screws from the back.
 9. **Test again:** repeat the phase 1 tests. The key only comes off with the shell open.
 
 **Firmware updates later:** hold the key while plugging in the cable, for about half a second. The RP2350 drive appears; copy the new `.uf2` onto it.
