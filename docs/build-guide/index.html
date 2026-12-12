@@ -106,7 +106,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
   <div class="text">
     <span class="eyebrow">Build guide · design v22 · firmware with LED on D10</span>
     <h1>Chut</h1>
-    <p class="lede">A 24 mm stick you hold under your lip. Press the purple key, speak softly, and your words are typed into whatever app is in front, Claude or Codex, through ChatGPT's dictation.</p>
+    <p class="lede">A 24 mm stick you hold under your lip. Press the purple key, speak softly, and your words are typed into whatever app is in front, Claude or Codex, through Hex dictation.</p>
     <ul class="specs" aria-label="Key figures">
       <li>24 × 118 mm</li><li>48 kHz USB mic</li><li>1 MX switch</li><li>ICS-43434 mic</li><li>XIAO RP2350</li><li>⌃⌥⇧⌘B held while you talk</li>
     </ul>
@@ -118,7 +118,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
   <div class="head">
     <span class="eyebrow">How it works</span>
     <h2>What happens when you press the key</h2>
-    <p>The stick is two USB devices in one: a microphone, and a keyboard that only ever holds down one shortcut. ChatGPT's Mac app listens for that shortcut, records while it is held, and types the text into the focused app. The firmware times the edges so the switch click and your last word come out right.</p>
+    <p>With the Hex image, Chut provides a microphone, and a keyboard that only ever holds down one shortcut. Hex on macOS listens for that shortcut, records while it is held, and types the text into the focused app. The firmware times the edges so the switch click and your last word come out right.</p>
   </div>
   <figure>
     <div class="scroll">
@@ -161,7 +161,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
         <rect x="0" y="94" width="517.5" height="22" rx="3" fill="var(--accent)"/>
         <polygon points="0,166 0,144 442.5,144 472.5,166" fill="var(--w-lrcl)" opacity=".85"/>
         <line x1="472.5" y1="166" x2="570" y2="166" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 3"/>
-        <rect x="0" y="196" width="517.5" height="22" rx="3" fill="var(--w-led)" opacity=".55"/>
+        <rect x="0" y="196" width="67.5" height="22" rx="3" fill="var(--w-led)" opacity=".55"/>
         <text class="tsmall" x="66" y="240">250 ms tail: your last word isn't cut</text>
         <text class="tsmall" x="440" y="254" text-anchor="end">fade out</text>
         <text class="tsmall" x="522" y="240">key up</text>
@@ -174,7 +174,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
       <text class="tsmall" x="0" y="290">Both panels share one scale: 1.5 px per millisecond.</text>
     </svg>
     </div>
-    <figcaption><b>One utterance, to scale at both ends.</b> Audio stays silent for 35 ms after the press, so the switch click is never recorded, and stays live for 250 ms after release. The shortcut is let go only after the fade, so ChatGPT stops recording last. A new press within 350 ms of key-up waits, so two quick taps can't trigger ChatGPT's double-tap hands-free mode.</figcaption>
+    <figcaption><b>One utterance with the Hex firmware.</b> The LED follows the debounced button. Audio fades in after the initial click and stays live for 250 ms after release. The keyboard releases all keys after the fade. Hex inserts the transcription.</figcaption>
   </figure>
 </section>
 
@@ -284,7 +284,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
   </div>
   <figure>
     <div class="scroll">
-    <svg viewBox="0 0 960 470" role="img" aria-label="Wiring diagram. XIAO 3V3 to mic 3V; GND to mic GND, switch pin 2 and LED short leg; D6 to mic BCLK; D7 to mic LRCL; D8 to mic DOUT; D9 to switch pin 1; D10 through a resistor to the LED long leg. Mic SEL is bridged to GND on the mic board.">
+    <svg viewBox="0 0 960 470" role="img" aria-label="Wiring diagram. XIAO 3V3 to mic 3V; GND to mic GND, switch pin 2 and LED short leg; D6 to mic BCLK; D7 to mic LRCL; D8 to mic DOUT; D9 to switch pin 1; D10 through a resistor to the LED long leg. The SEL-to-GND bridge is optional on the Adafruit breakout.">
       <!-- XIAO pad map, top view, USB-C up -->
       <g transform="translate(20,40)">
         <text class="tm" x="100" y="-14" text-anchor="middle">XIAO, top view</text>
@@ -352,7 +352,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
           <!-- SEL jumper -->
           <text class="tmono" x="450" y="256">SEL</text>
           <path class="wire" stroke="var(--gnd)" d="M445 252 C 405 248, 405 124, 440 120" stroke-dasharray="4 3"/>
-          <text class="tsmall" x="398" y="246" text-anchor="end">jumper SEL→GND</text>
+          <text class="tsmall" x="398" y="246" text-anchor="end">optional SEL→GND</text>
 
           <text class="tmono" x="0" y="330">D9</text>
           <line class="wire" stroke="var(--w-sw)" x1="52" y1="326" x2="440" y2="326"/>
@@ -392,12 +392,12 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
     <span class="tag">Phase 1 · Bench test</span>
     <h3>Get it dictating on the desk</h3>
     <ol class="steps">
-      <li><div><b>Flash before soldering.</b> Hold <kbd>BOOT</kbd> on the XIAO and plug it into the Mac. Copy <code>firmware/release/chut.uf2</code> onto the <b>RP2350</b> drive that appears. The board reboots.</div></li>
-      <li><div><b>Check it appears.</b> Close the Keyboard Setup Assistant if macOS opens it. In System Settings › Sound › Input, <b>Chut</b> should be listed. Unplug.</div></li>
-      <li><div><b>Solder the mic board.</b> Five wires plus the SEL-to-GND jumper, from the side with the pin labels. Keep the joints flat.</div></li>
+      <li><div><b>Flash before soldering.</b> Hold <kbd>BOOT</kbd> on the XIAO and plug it into the Mac. Copy <code>firmware/release/chut-test.uf2</code> onto the <b>RP2350</b> drive that appears. The board reboots.</div></li>
+      <li><div><b>Check it appears.</b> Look for <b>Chut Test</b> under System Settings › Sound › Input. Unplug before wiring.</div></li>
+      <li><div><b>Solder the mic board.</b> Use five wires. Leave SEL open on the Adafruit board for the left channel. Keep the joints flat.</div></li>
       <li><div><b>Solder the XIAO, switch and LED.</b> Top-side pads only. Resistor in the LED's long-leg wire, under heat-shrink.</div></li>
-      <li><div><b>Record a test.</b> QuickTime Player › New Audio Recording, input Chut. The meter stays flat until you hold the switch, then moves when you speak softly about 2 cm from the mic's hole.</div></li>
-      <li><div><b>Dictate.</b> Focus any text field, hold the switch, speak, release. ChatGPT types the text in.</div></li>
+      <li><div><b>Record a test.</b> In QuickTime, select Chut Test and start recording. Each press should give a short tone followed by speech. Check for silence and LED off on every release.</div></li>
+      <li><div><b>Dictate.</b> After the tests pass, verify ⌃⌥⇧⌘B in Hex hold mode. Flash the current <code>firmware/release/chut.uf2</code> via BOOT and select Chut in Hex. Dictate three phrases into a blank document.</div></li>
     </ol>
     <p class="check">Passes when: silent when released, no click at the start of a recording, last word not cut, LED lit while held, text appears in the focused app.</p>
   </div>
@@ -449,16 +449,16 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
     <thead><tr><th>You see</th><th>Likely cause</th><th>Try</th></tr></thead>
     <tbody>
       <tr><td>No RP2350 drive when plugging in</td><td>BOOT not held, or a charge-only cable</td><td>Hold BOOT before the cable goes in; try a data cable</td></tr>
-      <tr><td>Chut missing from Sound › Input</td><td>Firmware not running</td><td>Re-flash; check the onboard LED blinks before the Mac connects</td></tr>
-      <tr><td>Meter flat even while holding the switch</td><td>Mic wiring, or SEL not grounded</td><td>Check BCLK on D6, LRCL on D7, DOUT on D8, SEL jumper</td></tr>
+      <tr><td>Chut missing from Sound › Input</td><td>Firmware not running</td><td>Allow the USB accessory and check for Chut Test or Chut</td></tr>
+      <tr><td>Meter flat even while holding the switch</td><td>Input selection, mute or wiring</td><td>Check the Chut Test tone, then BCLK on D6, LRCL on D7 and DOUT on D8</td></tr>
       <tr><td>Loud hiss or crackle</td><td>DOUT or BCLK joint touching a neighbour</td><td>Inspect the mic joints under a light; reflow</td></tr>
       <tr><td>Audio works but nothing gets typed</td><td>Dictation requires a separately verified shortcut</td><td>Leave keyboard emulation off during bench tests</td></tr>
-      <tr><td>ChatGPT stays in hands-free mode</td><td>Two presses read as a double-tap</td><td>Tell me; the re-press guard (350 ms) can be raised</td></tr>
+      <tr><td>Key sticks or repeats</td><td>Old firmware or stalled USB</td><td>Unplug immediately. Reconnect with onboard BOOT held and flash Chut Test.</td></tr>
       <tr><td>LED never lights</td><td>LED in backwards, or resistor too large</td><td>Long leg goes to the resistor and D10</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Updating the firmware once the stick is closed: hold the key while plugging in the cable for about half a second. The RP2350 drive appears; copy the new <code>.uf2</code> onto it.</p>
+  <p class="note">Updating the Hex firmware once the stick is closed: hold the key while plugging in the cable for about half a second. The RP2350 drive appears; copy the new <code>.uf2</code> onto it.</p>
 </section>
 
 </div>

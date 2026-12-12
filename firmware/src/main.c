@@ -5,7 +5,7 @@
 
 #include "pico/stdlib.h"
 #include "pico/bootrom.h"
-#include "hardware/clocks.h"
+#include "hardware/structs/usb.h"
 #include "tusb.h"
 
 #include "config.h"
@@ -15,7 +15,9 @@
 #include "diagnostics.h"
 static bench_button_t button;
 #else
+#include "hardware/watchdog.h"
 #include "ptt.h"
+_Static_assert(HOTKEY_KEYCODE == HID_KEY_B, "Only the verified Hex binding is supported");
 #endif
 
 // ---------------------------------------------------------------------------
@@ -152,22 +154,33 @@ static void ui_tick(uint32_t now) {
 }
 #else
 static void ui_tick(uint32_t now) {
+    if (!tud_ready()) {
+        led_set(false);
+        return;
+    }
     ptt_report_t report = ptt_tick(now, button_raw());
+    led_set(ptt_held());
+    if (report == PTT_RECOVER) {
+        // A wedged endpoint cannot accept key-up. Detach so the host
+        // drops its keyboard state, then reboot with the switch disarmed.
+        tud_disconnect();
+        watchdog_reboot(0, 0, 100);
+        while (true) tight_loop_contents();
+    }
     if (report != PTT_NONE && tud_hid_ready()) {
         bool down = report == PTT_PRESS;
         uint8_t keys[6] = {down ? HOTKEY_KEYCODE : 0};
-        // A busy endpoint or failed transfer leaves the request pending.
-        tud_hid_keyboard_report(0, down ? HOTKEY_MODIFIERS : 0, keys);
+        if (tud_hid_keyboard_report(0, down ? HOTKEY_MODIFIERS : 0, keys) && down) {
+            ptt_press_sent();
+        }
     }
-    led_set(tud_mounted() ? ptt_held() : ((now / 500u) & 1u));
 }
 
 void tud_hid_report_complete_cb(uint8_t instance, uint8_t const *report, uint16_t len) {
     (void)instance;
     // The only input report is a keyboard report without a report ID.
-    if (len == sizeof(hid_keyboard_report_t)) {
-        bool down = report[offsetof(hid_keyboard_report_t, keycode)] != 0;
-        ptt_report_complete(to_ms_since_boot(get_absolute_time()), down);
+    if (len == sizeof(hid_keyboard_report_t) && !report[offsetof(hid_keyboard_report_t, keycode)]) {
+        ptt_release_complete(to_ms_since_boot(get_absolute_time()));
     }
 }
 
@@ -190,7 +203,10 @@ static void discard_audio(void) {
 }
 
 void tud_resume_cb(void) {
-    // Drop samples accumulated during sleep, but preserve any pending key-up.
+#if !CHUT_BENCH
+    ptt_resume(to_ms_since_boot(get_absolute_time()));
+    env = 0.0f;
+#endif
     discard_audio();
 }
 
@@ -217,7 +233,7 @@ int main(void) {
     // Holding the button while plugging in reboots into the USB bootloader,
     // so the firmware can be updated once the BOOT button is inside the shell.
     sleep_ms(50);
-    if (button_raw()) {
+    if (!watchdog_caused_reboot() && button_raw()) {
         sleep_ms(500);
         if (button_raw()) reset_usb_boot(0, 0);
     }
@@ -230,7 +246,13 @@ int main(void) {
 
     uint32_t last_ms = to_ms_since_boot(get_absolute_time());
 
+#if !CHUT_BENCH
+    watchdog_enable(1000, true);
+#endif
     while (true) {
+#if !CHUT_BENCH
+        watchdog_update();
+#endif
         tud_task();
         process_audio();
 
@@ -275,8 +297,29 @@ bool tud_audio_set_itf_cb(uint8_t rhport, tusb_control_request_t const *p_reques
     return true;
 }
 
+// Pico SDK 2.1.1 uses preallocated ISO endpoints. TinyUSB clears its FIFO
+// on SET_INTERFACE(0) but leaves the last IN buffer owned by the controller.
+// On reopen, rp2040_usb.c panics if USB_BUF_CTRL_AVAIL is still set.
+// Retire only EP1 IN, following the controller's EP_ABORT handshake.
+static void retire_audio_in(void) {
+    _Static_assert(EPNUM_AUDIO_IN == 0x81, "update audio endpoint abort mask");
+    const uint32_t mask = USB_EP_ABORT_EP1_IN_BITS;
+    hw_set_bits(&usb_hw->abort, mask);
+    uint32_t start = time_us_32();
+    while (!(usb_hw->abort_done & mask) && time_us_32() - start < 1000u) {
+        tight_loop_contents();
+    }
+    if (usb_hw->abort_done & mask) {
+        usb_dpram->ep_buf_ctrl[1].in = 0;
+        hw_clear_bits(&usb_hw->buf_status, mask);
+    }
+    hw_clear_bits(&usb_hw->abort_done, mask);
+    hw_clear_bits(&usb_hw->abort, mask);
+}
+
 bool tud_audio_set_itf_close_EP_cb(uint8_t rhport, tusb_control_request_t const *p_request) {
     (void)rhport; (void)p_request;
+    retire_audio_in();
     audio_queue_reset(&output, false);
     return true;
 }

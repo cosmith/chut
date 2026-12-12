@@ -10,7 +10,7 @@ Don't skip phase 1. Every fault is easier to fix while the joints are still reac
 
 ## What you need
 
-- **Electronics:** XIAO RP2350, ICS-43434 mic breakout, one switch (start with the Cherry MX Red), 3 mm LED, USB-C cable
+- **Electronics:** XIAO RP2350, ICS-43434 mic breakout, four-legged tactile button and blue LED for the bench, MX switch and 3 mm LED for the shell, USB-C cable
 - **Resistor for the LED:** 100 Ω for a white, blue or purple LED; 220 Ω for red, yellow or green
 - **Wire:** thin silicone wire, 28–30 AWG, ideally several colours
 - **Small parts:** heat-shrink tubing, Kapton tape or electrical tape
@@ -19,15 +19,11 @@ Don't skip phase 1. Every fault is easier to fix while the joints are still reac
 
 ## Phase 1: bench test
 
-### 1. Flash the board, before soldering anything
+### 1. Start with the keyboard-free firmware
 
-1. Hold **BOOT** on the XIAO and plug it into the Mac. A drive called **RP2350** appears.
-2. Copy `firmware/release/chut.uf2` onto it. The board reboots and the drive disappears.
-3. The board's LED should now blink slowly, then go off once the Mac recognises it.
-4. If macOS opens the **Keyboard Setup Assistant**, close it.
-5. In **System Settings > Sound > Input**, check that **Chut** is listed.
-
-If Chut is listed, the USB side works. Unplug before soldering.
+1. Hold the XIAO's onboard **BOOT** button and connect USB. Release BOOT when the **RP2350** drive appears.
+2. Copy `firmware/release/chut-test.uf2` to that drive. Avoid older keyboard images that could repeatedly paste.
+3. Allow the accessory if macOS asks. Check for **Chut Test** under System Settings > Sound > Input, then unplug before moving any wires.
 
 ### Breadboard wiring
 
@@ -35,7 +31,7 @@ If Chut is listed, the USB side works. Unplug before soldering.
 
 Disconnect USB before moving wires. Connect the XIAO GND pin to the same ground rail as the microphone and the switch. Wire colors in the drawing identify signals. The [Adafruit breakout](https://github.com/adafruit/Adafruit-I2S-MEMS-Microphone-Breakout-PCB) has a 47 kΩ pull-down on SEL, so the jumper to ground is optional on that board.
 
-If Chut appears in Sound but the meter stays flat, unplug USB and hold the external switch while reconnecting. Keep holding for one second. The Chut firmware should open the RP2350 drive if D9 reads low. Unplug and reconnect with the button released to resume normal use. Select Chut and hold the button while speaking.
+On a four-legged tactile button, use two terminals that connect only when pressed. Wire D9 to one and GND to the other. The external LED on D10 follows the debounced button even when no app is recording.
 
 ### 2. Cut the wires to their final lengths
 
@@ -54,7 +50,7 @@ These lengths fit the stick, so the bench wiring goes straight into the shell la
 | LED GND | GND | LED's **short leg** (cathode) | 70 mm |
 
 - **Ground:** the three ground wires can share the XIAO's single GND pad. Twist and tin them together first, or run one ground to the switch and continue on from there to the LED.
-- **Mic SEL pin:** on the mic board, bridge **SEL** to **GND** with a short scrap of wire. This makes it the left channel, which is what the firmware reads.
+- **Mic SEL pin:** leave open on the Adafruit breakout for the left channel. A direct connection to GND also selects left.
 
 ### 3. Solder
 
@@ -67,17 +63,10 @@ Do **not** snap the switch into a plate yet; that comes in phase 3.
 
 ### 4. Test on the Mac
 
-1. **Recording:** plug in, open QuickTime Player > New Audio Recording, and pick **Chut**.
-   - Without pressing the switch, the level meter stays flat.
-   - Hold the switch and speak softly about 2 cm from the mic's hole. The level moves.
-   - Record a few seconds and play it back. There should be no click at the start, and your last word shouldn't be cut.
-2. **LED:** it lights while you hold the switch.
-3. **Dictation:** focus a text field, hold the switch and speak. ChatGPT's dictation (⌃⌥⇧⌘B) should type what you said.
-4. **Volume:** if the sound is too quiet or too loud, adjust the input volume slider in System Settings > Sound.
-
-**If something doesn't work, send me:**
-- what you see: a flat meter, noise, or no device at all
-- a photo of both sides of the solder joints
+1. Open a QuickTime audio recording with **Chut Test** selected. Hold the button while speaking for three seconds, then release for three seconds. Repeat twice.
+2. Check for a brief tone, speech and then silence on each cycle. Check that the blue LED turns off every time. For a flat meter, use the [serial diagnostics and Mac level meter](firmware/README.md#diagnostics-on-macos).
+3. Confirm that Hex uses ⌃⌥⇧⌘B in hold mode. Only after the bench tests pass, use onboard BOOT to flash the current `firmware/release/chut.uf2`. Select **Chut** in Hex.
+4. Dictate into a blank document several times. Hex should insert each phrase once. If a key sticks, unplug Chut and return to Chut Test using onboard BOOT.
 
 ## Phase 2: measure (calipers)
 
@@ -117,4 +106,4 @@ These numbers aren't published anywhere, and the CAD needs them:
    - Optionally add the two M2 × 14 mm screws from the back.
 9. **Test again:** repeat the phase 1 tests. The key only comes off with the shell open.
 
-**Firmware updates later:** hold the key while plugging in the cable, for about half a second. The RP2350 drive appears; copy the new `.uf2` onto it.
+**Firmware updates with the Hex build:** hold the key while plugging in the cable, for about half a second. The RP2350 drive appears; copy the new `.uf2` onto it.

@@ -6,19 +6,13 @@ Chut is a small handheld USB microphone for dictating to AI agents on a Mac, at 
 
 The name comes from "chut", which is French for "shh".
 
-The microphone is built from parts you can buy off the shelf and a 3D-printed shell, so there's no custom circuit board. As of late November 2026, the parts have arrived and the shell is ready for a test print. The firmware builds, but it hasn't run on the board yet.
+The microphone is built from parts you can buy off the shelf and a 3D-printed shell, so there's no custom circuit board. The breadboard uses a four-legged tactile button and a blue LED. The shell is designed around an MX switch.
 
 ## How it works
 
-The microphone shows up on the Mac as a standard USB microphone and a USB keyboard, so it needs no drivers. The keyboard is only there to hold down one shortcut, Option+Shift+Cmd+V, which starts hold-to-dictate in the ChatGPT Mac app. ChatGPT then types what you said into the app that has focus.
+The keyboard-free **Chut Test** image checks the hardware with a short 1 kHz tone, live mic audio, an LED and serial diagnostics. Start there. See the [firmware guide](firmware/README.md) for both builds.
 
-The firmware handles each press in order:
-
-1. When you press the key, the firmware holds the shortcut down right away. It turns the audio on 30 ms later with a short fade-in, so the click of the switch isn't recorded.
-2. While you talk, the firmware removes rumble below 100 Hz and adds 12 dB of gain. You set the final level with the input volume slider in macOS.
-3. When you let go, the audio stays on for 250 ms so your last word isn't cut. The firmware then fades the audio out and releases the shortcut.
-
-A small LED above the key lights up while the audio is on. Between uses, the microphone lies flat on its back on the desk, with the key facing up.
+The **Chut** image adds a keyboard for Hex on macOS. A debounced press sends Ctrl+Option+Shift+Cmd+B once and lights the LED. The mic opens after 30 ms with a 10 ms fade. It applies a 100 Hz high-pass filter and +12 dB gain. The LED goes off on release. The mic keeps a short audio tail before the firmware releases all keys. Hex inserts the transcription in the focused app.
 
 ![The microphone seen from above, lying on the desk with its cable curving away](docs/images/overhead.jpg)
 
@@ -70,14 +64,12 @@ The microphone is digital, so the controller reads its samples directly over I2S
 
 The full steps are in [BUILD.md](BUILD.md), which splits the build into a bench test, a few measurements, and the final assembly. Here is the short version:
 
-1. Hold the BOOT button on the XIAO while you plug it into the Mac, and copy `firmware/release/chut.uf2` onto the RP2350 drive that appears.
+1. Hold the BOOT button on the XIAO while you plug it into the Mac, and copy `firmware/release/chut-test.uf2` onto the RP2350 drive that appears.
 2. Wire the microphone, switch and LED as shown in `BUILD.md`, and test them with QuickTime before anything goes into the shell.
 3. Print the parts in `print/`, starting with the small test pieces that check how the key and the switch plate fit.
 4. Assemble the shell as described in phase 3 of `BUILD.md`.
 
-Before the first use, select Chut as the input device in System Settings > Sound. In the ChatGPT Mac app, set the dictation shortcut to Option+Shift+Cmd+V. macOS may open the Keyboard Setup Assistant the first time, because the microphone is also a keyboard. You can close it.
-
-Once the board is inside the shell, you can't reach its BOOT button. To update the firmware, hold the key while you plug in the cable, and the RP2350 drive appears again.
+After the tests pass, check that Hex uses ⌃⌥⇧⌘B in hold mode. Flash the current `firmware/release/chut.uf2` via BOOT and select Chut in Hex. Avoid older images that used a paste shortcut.
 
 ### Building from source
 
@@ -89,8 +81,8 @@ git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
 export PICO_SDK_PATH=$PWD/pico-sdk
 
 cd firmware
-cmake -S . -B build -G Ninja
-ninja -C build    # writes build/chut.uf2
+cmake -S . -B build/bench -G Ninja -DCHUT_BENCH=ON
+ninja -C build/bench    # writes build/bench/chut-test.uf2
 ```
 
 The shell is a parametric model in [build123d](https://github.com/gumyr/build123d), and the images are rendered in Blender 4.
@@ -106,7 +98,7 @@ blender -b --python cad/render_readme.py    # writes the images in docs/images/
 
 | Path | Contents |
 |---|---|
-| [`firmware/`](firmware/) | The C firmware, and a prebuilt `.uf2` file in `firmware/release/` |
+| [`firmware/`](firmware/) | The C firmware and two prebuilt images in `firmware/release/` |
 | [`cad/`](cad/) | The build123d model, the Blender render scripts, and the design history |
 | [`print/`](print/) | Print-ready STL files and slicer settings for a Bambu Lab A1 mini |
 | [`docs/build-guide/`](docs/build-guide/) | An illustrated build guide as a single HTML page |

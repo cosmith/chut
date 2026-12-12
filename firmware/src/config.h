@@ -21,9 +21,7 @@
 #define MIC_CHANNEL MIC_LEFT
 
 // ---------------------------------------------------------------------------
-// Shortcut held down while you talk. Default: Ctrl+Option+Shift+Cmd+B, set
-// as the ChatGPT Mac app's dictation shortcut ("hold to dictate"). All four
-// modifiers, so no app has it bound to anything else.
+// Hex hold-to-dictate. Hex owns text insertion. Never send a paste chord.
 // ---------------------------------------------------------------------------
 #define HOTKEY_MODIFIERS  (KEYBOARD_MODIFIER_LEFTCTRL | KEYBOARD_MODIFIER_LEFTALT | KEYBOARD_MODIFIER_LEFTSHIFT | KEYBOARD_MODIFIER_LEFTGUI)
 #define HOTKEY_KEYCODE    HID_KEY_B
@@ -37,9 +35,8 @@
 #define RELEASE_TAIL_MS     250  // audio stays live after release so the last word isn't cut
 #define FADE_OUT_MS         20
 #define KEYUP_EXTRA_MS      30   // shortcut released this long after the fade-out ends
-// After the shortcut is released, a new press waits until this much time has
-// passed, so two quick presses can't look like ChatGPT's double-tap
-// "hands-free" gesture.
+// Allow the app to finish a dictation before starting another.
+#define HID_RELEASE_TIMEOUT_MS 500  // restart USB if key-up never completes
 #define REPRESS_GUARD_MS    350
 
 // ---------------------------------------------------------------------------

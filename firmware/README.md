@@ -1,133 +1,116 @@
 # Chut firmware
 
-Firmware for Chut, the push-to-talk USB mic, on a Seeed XIAO RP2350.
+Both images target the Seeed XIAO RP2350. Both send 48 kHz, 16-bit mono USB audio. **Use Chut Test first**, especially when replacing an older build that could repeatedly paste.
 
-The device shows up on the Mac as two things:
-- **A USB microphone:** 48 kHz, 16-bit, mono.
-- **A USB keyboard:** used only to hold the dictation shortcut.
+| Release file | macOS name | USB interfaces | Button |
+|---|---|---|---|
+| [chut-test.uf2](release/chut-test.uf2) | Chut Test | UAC2 + CDC serial | 250 ms of 1 kHz, then live mic until release |
+| [chut.uf2](release/chut.uf2) | Chut | UAC2 + HID keyboard | Hex hold-to-dictate with ⌃⌥⇧⌘B |
 
-While the button is held, it holds **Ctrl+Option+Shift+Cmd+B** down (set as the ChatGPT Mac app's hold-to-dictate shortcut) and its audio is live. Otherwise it sends silence.
+## Flash and test
 
-**Status:** works on the bench: USB mic, gated audio and the dictation shortcut tested on macOS with the ChatGPT app.
+1. Unplug USB. Hold the XIAO's onboard **BOOT** button while connecting USB. Release BOOT when the RP2350 drive appears. Check that `INFO_UF2.TXT` identifies an RP2350.
+2. Copy one UF2 onto the drive. The board reboots and the drive goes away. Allow the accessory in macOS if asked. The bench firmware ignores the external switch for bootloader entry.
+3. With Chut Test, start a recording or run the level meter **before** pressing. The tone goes to the USB input. There is no speaker on the board. The blue LED should turn on and off with each press, even when no app is recording.
+4. Hold for three seconds while speaking, release for three seconds and repeat twice. Expect a tone, then a varying voice level, then digital silence. Reopen the stream and check for silence again.
+5. After the bench checks pass, verify Hex's shortcut and mode. Flash the Hex image via BOOT. Choose **Chut** as Hex's microphone and test in a blank local document. Close Keyboard Setup Assistant if it appears. Unplug if keys stick and return to Chut Test via BOOT.
 
-## What happens when you press
-
-1. **Press:** after debounce, Chut sends the shortcut. The audio stays muted until USB confirms the press and another 30 ms have elapsed, then fades in over 10 ms, so the switch click isn't recorded.
-2. **Talk:** the audio goes through a 100 Hz high-pass filter (against handling noise and close-talk rumble) and +12 dB of fixed gain. The macOS input volume slider adjusts the gain on top of that.
-3. **Release:** the audio stays live for 250 ms so your last word isn't cut, fades out over 20 ms, and then the shortcut is released.
-4. **Press again:** Chut retries a pending release if USB stalls. The 350 ms wait for the next press starts when USB confirms the release. That way two quick presses can't look like ChatGPT's double-tap "hands-free" gesture.
-
-**LED** (the board's user LED):
-
-| LED | Meaning |
-|---|---|
-| Slow blink | Not connected to a computer |
-| On | Shortcut held, including the opening delay and release tail |
-| Off | Idle |
+With the Hex image, holding the external button during a normal power-up for about 550 ms also enters the bootloader. Use onboard BOOT if the installed firmware is unknown.
 
 ## Wiring
 
-| XIAO pad | GPIO | Connects to |
+Disconnect USB before moving wires. See the [breadboard diagram](../docs/figures/chut-bench-wiring.svg).
+
+| XIAO | GPIO | Connection |
 |---|---|---|
-| 3V3 | – | Mic **3V** (VDD) |
-| GND | – | Mic **GND**, mic **SEL**, and one leg of the switch |
-| D6 | 0 | Mic **BCLK** |
-| D7 | 1 | Mic **LRCL** (WS) |
-| D8 | 2 | Mic **DOUT** |
-| D9 | 4 | Other leg of the switch |
-| D10 | 3 | External 3 mm LED behind the window, through a 100–220 Ω resistor; its cathode goes to GND |
+| 3V3 | | Adafruit ICS-43434 3V |
+| GND | | Mic ground, button return and LED cathode |
+| D6 | 0 | BCLK |
+| D7 | 1 | LRCL (WS) |
+| D8 | 2 | DOUT |
+| D9 | 4 | Normally open switch to GND, internal pull-up |
+| D10 | 3 | Series resistor to blue LED anode |
 
-Pin names on the Adafruit ICS-43434 breakout are in bold.
+Use two legs of the tactile switch that connect only when pressed. The Adafruit breakout's 47 kΩ pull-down selects left with SEL open. SEL high selects right. The firmware reads left by default. Both raw channels appear in diagnostics. UART stays disabled because its pins carry BCLK and LRCL.
 
-Notes:
-- **SEL to GND** selects the left channel, which the firmware reads by default. Tie it explicitly rather than relying on the breakout's default.
-- **A second mic** goes on the same 3V, GND, BCLK, LRCL and DOUT wires, with its SEL tied to 3V3 (right channel). Set `MIC_CHANNEL` in `src/config.h` to use it.
-- **The switch** needs no resistor; the firmware enables the internal pull-up.
-- **D6 and D7** are the board's default UART pins; the firmware doesn't use the UART.
+## Diagnostics on macOS
 
-The XIAO pad-to-GPIO mapping above follows the SDK's board definition. Check it against the pinout printed on the board or the Seeed wiki before soldering.
-
-## Flashing
-
-A prebuilt file is in `release/chut.uf2`.
-
-1. Hold the **BOOT** button on the XIAO while plugging it into the Mac. A drive called `RP2350` appears.
-2. Copy `chut.uf2` onto that drive. The board reboots into the firmware.
-
-Once the board is inside the shell, you can't reach BOOT. Instead, **hold the mic's own button while plugging it in** for about half a second. The firmware then reboots into the same `RP2350` drive.
-
-## Mac setup
-
-1. **Keyboard Setup Assistant:** macOS may open it the first time, because the mic is also a keyboard. Close it, or pick any layout. The shortcut works either way.
-2. **Input device:** in System Settings > Sound > Input, select **Chut**. Alternatively, select it only inside the dictation app, if the app lets you.
-3. **Input volume:** start with the slider at about the middle, then adjust after a test recording.
-4. **ChatGPT:** set its dictation shortcut to **Ctrl+Option+Shift+Cmd+B**. Don't use a shortcut another app already uses: ⌥⇧⌘V, for example, is Paste and Match Style in most apps.
-
-## First tests
-
-1. **Audio:**
-   - Open QuickTime Player > New Audio Recording, choose Chut, and record yourself holding the button and speaking softly.
-   - Check that the audio is silent unless the button is held, and that the start of each recording has no click.
-2. **Dictation:**
-   - Focus a text field, hold the button, speak, release. The text should appear.
-   - If ChatGPT goes into hands-free mode by mistake, increase `REPRESS_GUARD_MS`.
-3. **Switch noise:** record a press and release of each candidate switch with the mic about 2 cm away.
-
-## Changing settings
-
-Everything adjustable is in `src/config.h`:
-
-| Setting | Controls |
-|---|---|
-| Pins | Which pads the mic and switch use |
-| `MIC_CHANNEL` | Which mic slot to read, or both averaged |
-| `HOTKEY_MODIFIERS`, `HOTKEY_KEYCODE` | The shortcut held while talking |
-| Timing values | Debounce, gate delay, fades, release tail, re-press guard |
-| `BASE_GAIN_DB` | Fixed gain on top of the macOS slider |
-| `HIGHPASS_HZ` | High-pass filter corner |
-| `GATE_AUDIO` | Set to 0 to keep the mic always live |
-
-After changing anything, rebuild and reflash.
-
-## Building
-
-Requirements:
-- CMake, Ninja, the Arm GNU toolchain (`arm-none-eabi-gcc`)
-- Raspberry Pi Pico SDK 2.1.1 with its TinyUSB submodule
+From the repository root, use separate terminals. Replace the serial path with the one listed for Chut Diagnostics.
 
 ```sh
-git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git
-git -C pico-sdk submodule update --init --depth 1 lib/tinyusb
-export PICO_SDK_PATH=$PWD/pico-sdk
+ioreg -r -n 'Chut Test' -l -w0 | grep IOCalloutDevice
+head -n 40 /dev/cu.usbmodem1103
+```
+
+```sh
+system_profiler SPAudioDataType
+swift firmware/tools/level.swift 20 "Chut Test"
+```
+
+The meter only opens the named input and prints 100 ms summaries without saving audio. The serial port emits aggregate statistics twice per second when connected. A slow reader can miss lines without stalling audio. Raw levels are measured even with the button up.
+
+| Field | Interpretation |
+|---|---|
+| `raw btn down up` | Active-low GPIO translated to pressed = 1, debounced state and cumulative edge counts |
+| `sys dma dt` | System clock in Hz, stereo frames read from the DMA ring and window duration in ms. Expect about 24,000 frames per 500 ms |
+| `L R` | Signed 24-bit min, max and RMS in each slot before filtering, gain or gating |
+| `stream pkt tone short` | Streaming alternate setting, USB packet callbacks, tone packets and incomplete FIFO writes. Expect about 500 packets per 500 ms while recording |
+| `under over` | Queue below one packet or above eight. A short queue is expected at stream start and button edges when buffers are cleared |
+| `mute vol256` | Master and mono-channel controls. Either mute silences output. Divide each signed volume by 256 for dB and add them |
+
+If the LED works but there is no tone, check the selected input, stream counters, mute and gain. If the tone works but both slots stay flat, check power, ground, BCLK, LRCL and DOUT. A moving right slot alone points to channel selection. A flat DMA counter indicates a capture issue upstream of USB.
+
+## Hex operation
+
+```sh
+hex settings get dictation_hotkey   # control+option+shift+command+b
+hex settings get shortcut_mode       # hold
+hex settings get microphone          # Chut
+```
+
+The LED follows the 5 ms debounced switch. Audio opens after another 30 ms, fades in over 10 ms and passes through a 100 Hz high-pass filter with +12 dB base gain. Release keeps the mic open for 250 ms, fades over 20 ms, then waits 30 ms before all-keys-up. A press during the tail continues the utterance. Hex handles text insertion. The firmware never sends a paste command.
+
+An accepted down report is sent once. Audio and LED timing do not wait for USB completion. A pending release has priority, with a 350 ms guard after confirmation. A 500 ms release timeout detaches USB and restarts the board. A one-second hardware watchdog covers a stalled main loop. Wake sends a neutral report and requires a fresh press.
+
+## Build and verify
+
+Use CMake, Ninja, Arm GNU (`arm-none-eabi-gcc`), picotool and Pico SDK 2.1.1 with its pinned TinyUSB submodule. If needed, clone the SDK outside the repository.
+
+```sh
+git clone --depth 1 --branch 2.1.1 https://github.com/raspberrypi/pico-sdk.git ~/pico-sdk
+git -C ~/pico-sdk submodule update --init --depth 1 lib/tinyusb
+export PICO_SDK_PATH="$HOME/pico-sdk"
 
 cd firmware
-cmake -S . -B build -G Ninja
-ninja -C build
+cmake -S . -B build/bench -G Ninja -DCHUT_BENCH=ON
+cmake --build build/bench
+python3 tests/check_bench.py build/bench/chut-test.elf
+cc -std=c11 -Wall -Wextra -Werror -Isrc tests/test_bench.c -o build/test_bench
+build/test_bench
+cc -std=c11 -Wall -Wextra -Werror -Isrc tests/test_ptt.c src/ptt.c -o build/test_ptt
+build/test_ptt
+
+# Only after hardware checks and shortcut verification
+cmake -S . -B build/hex -G Ninja -DCHUT_BENCH=OFF
+cmake --build build/hex
 ```
 
-The output is `build/chut.uf2`. The first configure downloads and builds `picotool`, which the SDK needs to produce RP2350 images.
+The default is the keyboard-free build. Outputs are `build/bench/chut-test.uf2` and `build/hex/chut.uf2`. Use separate build directories to avoid reusing a cached keyboard setting.
 
-## Firmware tests
+## Capture timing
 
-From the repository root, run the timing and audio queue tests on your computer with a C11 compiler.
+`src/i2s_in.pio` samples on BCLK rising edges. Each slot has 30 loop samples plus two final samples. WS flips one bit before the next MSB. At 150 MHz, the PIO divider is 24 + 106/256, yielding 6.144 MHz instruction rate, 3.072 MHz BCLK and 48 kHz stereo frames. The top 24 bits of each 32-bit slot are sign-extended. Two chained DMA channels wrap over a 4 KiB ring (512 stereo frames). The main loop processes at most 64 frames per pass so USB and the button get service between batches.
+
+The USB host has its own clock. Each IN callback drains up to 48 samples, pads shortages with zero and trims excessive backlog. The test tone replaces the packet independently of DMA. Host mute applies to both sources. The tone peaks at −12 dBFS at unity and caps positive host gain. The stream queue resets on close and reopen.
+
+## Stream restart regression on macOS
+
+Close other recording apps, keep the button released, and run from `firmware/`. Replace `Chut` with `"Chut Test"` for the diagnostic image.
 
 ```sh
-cc -std=c11 -Wall -Wextra -Werror -I firmware/src firmware/tests/test_ptt.c firmware/src/ptt.c -o /tmp/chut-test
-/tmp/chut-test
+mkdir -p build
+swiftc tools/level.swift -o build/level
+python3 tests/reopen_macos.py Chut
 ```
 
-The tests simulate delayed USB reports, long idle periods, timer wraparound and stream restarts. On hardware, also check that sleep and wake during a press leave the shortcut released when the button is up. Stop and restart recording while idle and listen for stale audio.
-
-## How it works
-
-| File | What it does |
-|---|---|
-| `src/i2s_in.pio` | PIO program that clocks the mic as I2S master (BCLK 3.072 MHz, 48 kHz frames) and reads 32-bit slots |
-| `src/mic.c` | Two chained DMA channels copy the PIO FIFO into a ring buffer continuously |
-| `src/main.c` | Filtering, gain, gate envelope and USB callbacks |
-| `src/ptt.c` | Button debounce, shortcut reports and gate timing |
-| `src/audio_queue.h` | Buffers samples only while the host records and primes a new stream with silence |
-| `src/usb_descriptors.c` | Composite USB device: UAC2 microphone plus HID keyboard |
-| `src/config.h` | User settings |
-
-The system clock is set to 153.6 MHz so the PIO clock divides exactly to 48 kHz. The USB host schedules packets on its own clock. The output queue pads short packets with silence and skips excess backlog to bound latency.
+This checks for silent samples and a stable USB registry identity over eight opens separated by three seconds. Shorter gaps may leave the stream running between opens. The RP2350 workaround in `retire_audio_in()` revokes the final IN buffer at interface close. Recheck this workaround if upgrading TinyUSB.

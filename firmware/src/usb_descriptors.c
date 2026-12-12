@@ -29,7 +29,6 @@ enum {
     ITF_NUM_TOTAL
 };
 
-#define EPNUM_AUDIO_IN  0x81
 #define EPNUM_HID_IN    0x82
 
 enum {

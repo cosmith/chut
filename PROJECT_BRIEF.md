@@ -45,7 +45,7 @@ Status (15 November 2026): requirements and concept settled, parts ordered, shap
 
 Firmware plan: C with the Raspberry Pi Pico SDK and TinyUSB. The device appears as a 48 kHz, 16-bit mono USB microphone plus a USB keyboard.
 
-- **Press:** sends the shortcut that starts the Claude app's dictation, then unmutes after about 30 ms with a short fade-in, so the click isn't recorded.
+- **Press:** sends the shortcut that starts Hex dictation, then unmutes after about 30 ms with a short fade-in, so the click isn't recorded.
 - **Release:** keeps audio live for about 200–300 ms so the last syllable isn't clipped, then fades out and sends the stop action.
 - **Filtering:** a high-pass filter around 100 Hz against handling noise and close-talk bass.
 - **Gain:** set by the macOS input volume slider.
@@ -54,9 +54,9 @@ Firmware plan: C with the Raspberry Pi Pico SDK and TinyUSB. The device appears 
 
 Target: type into whichever app is focused (mainly the Claude desktop app's Code tab and Codex). If nothing suitable is focused, bring the Claude app forward first.
 
-- **Dictation engine:** the ChatGPT Mac app's system-wide dictation. It types into whichever app is focused (Claude, Codex, anything), already works for the user in French, and its shortcut is "hold to dictate, or double-tap for hands-free", currently Cmd+D. Hold-to-dictate matches the mic's button exactly.
-- **Shortcut:** rebind ChatGPT's dictation from Cmd+D to a key nobody types by hand, so it can't clash with Cmd+D in other apps and only the mic triggers it. Preferred: F19 if ChatGPT's shortcut recorder accepts it, otherwise a rare combination such as Ctrl+Option+Cmd+D. The firmware holds that key down for exactly as long as the button is pressed, plus the release tail.
-- **Mic selection:** ChatGPT, or macOS input settings, must use the mic as input.
+- **Dictation engine** — Hex on macOS inserts the transcription into the focused text field.
+- **Shortcut** — Ctrl+Option+Shift+Cmd+B in hold mode. The device sends a single press and an all-keys-up report after the audio tail.
+- **Mic selection** — Select Chut in Hex.
 - **"Nothing focused, use Claude" (optional):** a small Hammerspoon script can watch for the same key and, if no text field is focused, bring the Claude app forward first. Only worth adding if it turns out to be needed.
 - **Fallbacks:** the Claude app's own dictation; other system-wide tools (Superwhisper, VoiceInk); macOS built-in dictation.
 
@@ -136,5 +136,5 @@ The current leaning is a cute, chubby shape with a restrained palette: light gre
 
 1. Build playdough models of the shape. Photograph the keepers next to a ruler.
 2. Pick a visual style and brief an image model for renders of the chosen shape.
-3. When parts arrive, flash `firmware/release/chut.uf2` and test on bare boards (see `firmware/README.md`): audio on the Mac, dictation through ChatGPT into Claude and Codex, and the switch noise comparison.
+3. Run the keyboard-free Chut Test checks, then test the Hex shortcut with Chut (see `firmware/README.md`).
 4. Design the shell in CAD around the measured parts and the chosen switch.
