@@ -29,6 +29,14 @@ Don't skip phase 1. Every fault is easier to fix while the joints are still reac
 
 If Chut is listed, the USB side works. Unplug before soldering.
 
+### Breadboard wiring
+
+![Top view of the XIAO RP2350 with USB on the right, wired to an ICS-43434, a button and an optional LED](docs/figures/chut-bench-wiring.svg)
+
+Disconnect USB before moving wires. Connect the XIAO GND pin to the same ground rail as the microphone and the switch. Wire colors in the drawing identify signals. The [Adafruit breakout](https://github.com/adafruit/Adafruit-I2S-MEMS-Microphone-Breakout-PCB) has a 47 kΩ pull-down on SEL, so the jumper to ground is optional on that board.
+
+If Chut appears in Sound but the meter stays flat, unplug USB and hold the external switch while reconnecting. Keep holding for one second. The Chut firmware should open the RP2350 drive if D9 reads low. Unplug and reconnect with the button released to resume normal use. Select Chut and hold the button while speaking.
+
 ### 2. Cut the wires to their final lengths
 
 These lengths fit the stick, so the bench wiring goes straight into the shell later.
