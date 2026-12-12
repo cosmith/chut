@@ -12,12 +12,21 @@ set(CMAKE_C_STANDARD 11)
 
 pico_sdk_init()
 
+option(CHUT_BENCH "Build the keyboard-free Chut Test image" ON)
+
 add_executable(chut
     src/main.c
     src/mic.c
-    src/ptt.c
     src/usb_descriptors.c
 )
+
+if (CHUT_BENCH)
+    target_compile_definitions(chut PRIVATE CHUT_BENCH=1)
+    target_sources(chut PRIVATE src/diagnostics.c)
+    set_target_properties(chut PROPERTIES OUTPUT_NAME chut-test)
+else()
+    target_sources(chut PRIVATE src/ptt.c)
+endif()
 
 pico_generate_pio_header(chut ${CMAKE_CURRENT_LIST_DIR}/src/i2s_in.pio)
 
@@ -32,7 +41,7 @@ target_link_libraries(chut PRIVATE
     tinyusb_device
 )
 
-# USB is used for audio and keyboard, and the default UART pins carry I2S.
+# TinyUSB owns the USB interfaces, and the default UART pins carry I2S.
 pico_enable_stdio_usb(chut 0)
 pico_enable_stdio_uart(chut 0)
 

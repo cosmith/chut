@@ -1,8 +1,4 @@
-// Chut: push-to-talk USB mic.
-//
-// The device is a USB microphone plus a USB keyboard. While the button is
-// held it holds the dictation shortcut down and its audio is live; otherwise
-// it sends silence. See config.h for pins, the shortcut and timings.
+// Chut USB microphone. The bench build has no keyboard or shortcut state.
 
 #include <math.h>
 #include <stddef.h>
@@ -15,7 +11,12 @@
 #include "config.h"
 #include "mic.h"
 #include "audio_queue.h"
+#if CHUT_BENCH
+#include "diagnostics.h"
+static bench_button_t button;
+#else
 #include "ptt.h"
+#endif
 
 // ---------------------------------------------------------------------------
 // Output ring: processed 16-bit samples waiting to go out over USB
@@ -32,11 +33,12 @@ static bool     host_mute[2];                 // [0] master, [1] channel 1
 static int16_t  host_volume[2];               // 1/256 dB
 static uint32_t samp_freq = MIC_SAMPLE_RATE;
 static uint8_t  clk_valid = 1;
-static float    gain_lin = 1.0f;
+static float    gain_lin, host_gain;
 
 static void update_gain(void) {
-    float db = BASE_GAIN_DB + (host_volume[0] + host_volume[1]) / 256.0f;
-    gain_lin = powf(10.0f, db / 20.0f);
+    float db = (host_volume[0] + host_volume[1]) / 256.0f;
+    host_gain = powf(10.0f, db / 20.0f);
+    gain_lin = host_gain * powf(10.0f, BASE_GAIN_DB / 20.0f);
 }
 
 // ---------------------------------------------------------------------------
@@ -65,17 +67,27 @@ static inline float highpass(float x) {
     return y;
 }
 
+#if !CHUT_BENCH
 static float env;                  // gate envelope, 0..1
 
 static const float env_step_in  = 1.0f / (FADE_IN_MS  * SAMPLES_PER_MS);
 static const float env_step_out = 1.0f / (FADE_OUT_MS * SAMPLES_PER_MS);
 
+#endif
+
 static void process_audio(void) {
+#if CHUT_BENCH
+    const float env = button.pressed ? 1.0f : 0.0f;
+#else
     float env_target = ptt_gate_open() ? 1.0f : 0.0f;
+#endif
     static int32_t l[64], r[64];
     uint32_t n;
-    while ((n = mic_read(l, r, 64)) > 0) {
+    if ((n = mic_read(l, r, 64)) > 0) {
         for (uint32_t i = 0; i < n; i++) {
+#if CHUT_BENCH
+            diag_sample(l[i], r[i]);
+#endif
             int32_t raw;
 #if MIC_CHANNEL == MIC_LEFT
             raw = l[i];
@@ -86,9 +98,11 @@ static void process_audio(void) {
 #endif
             float x = highpass((float)raw * (1.0f / 8388608.0f));
 
+#if !CHUT_BENCH
             if (env < env_target)      { env += env_step_in;  if (env > env_target) env = env_target; }
             else if (env > env_target) { env -= env_step_out; if (env < env_target) env = env_target; }
 
+#endif
             float y = x * gain_lin * env;
             if (host_mute[0] || host_mute[1]) y = 0.0f;
             if (y > 0.99997f) y = 0.99997f;
@@ -126,6 +140,17 @@ static void led_set(bool on) {
 
 static bool button_raw(void) { return !gpio_get(PIN_BUTTON); }   // pressed = pulled to GND
 
+static void discard_audio(void);
+
+#if CHUT_BENCH
+static void ui_tick(uint32_t now) {
+    if (bench_tick(&button, now, button_raw())) {
+        led_set(button.pressed);
+        if (output.streaming) discard_audio();
+    }
+    diag_tick(now, &button, output.streaming, host_mute, host_volume);
+}
+#else
 static void ui_tick(uint32_t now) {
     ptt_report_t report = ptt_tick(now, button_raw());
     if (report != PTT_NONE && tud_hid_ready()) {
@@ -146,9 +171,13 @@ void tud_hid_report_complete_cb(uint8_t instance, uint8_t const *report, uint16_
     }
 }
 
+#endif
+
 static void reset_session(void) {
+#if !CHUT_BENCH
     ptt_reset();
     env = 0.0f;
+#endif
     audio_queue_reset(&output, false);
 }
 
@@ -169,9 +198,7 @@ void tud_resume_cb(void) {
 // Main
 // ---------------------------------------------------------------------------
 int main(void) {
-    // 153.6 MHz divides exactly to the 6.144 MHz I2S state machine clock,
-    // so the mic runs at exactly 48 kHz from the same crystal as USB.
-    set_sys_clock_khz(153600, false);
+    // RP2350 default 150 MHz / (24 + 106/256) gives exactly 6.144 MHz.
 
     gpio_init(PIN_BUTTON);
     gpio_set_dir(PIN_BUTTON, GPIO_IN);
@@ -186,6 +213,7 @@ int main(void) {
     led_set(false);
 #endif
 
+#if !CHUT_BENCH
     // Holding the button while plugging in reboots into the USB bootloader,
     // so the firmware can be updated once the BOOT button is inside the shell.
     sleep_ms(50);
@@ -194,6 +222,7 @@ int main(void) {
         if (button_raw()) reset_usb_boot(0, 0);
     }
 
+#endif
     highpass_init(HIGHPASS_HZ, (float)MIC_SAMPLE_RATE);
     update_gain();
     mic_init();
@@ -221,8 +250,18 @@ int main(void) {
 bool tud_audio_tx_done_pre_load_cb(uint8_t rhport, uint8_t func_id, uint8_t ep_in, uint8_t cur_alt_setting) {
     (void)rhport; (void)func_id; (void)ep_in; (void)cur_alt_setting;
 
+#if CHUT_BENCH
+    uint32_t queued = output.wr - output.rd;
+#endif
     audio_queue_packet(&output, usb_packet);
+#if CHUT_BENCH
+    bool tone = bench_packet(&button, to_ms_since_boot(get_absolute_time()),
+                             host_mute[0] || host_mute[1], host_gain, usb_packet);
+    bool short_write = tud_audio_write(usb_packet, sizeof(usb_packet)) != sizeof(usb_packet);
+    diag_packet(tone, short_write, queued);
+#else
     tud_audio_write(usb_packet, sizeof(usb_packet));
+#endif
     return true;
 }
 
@@ -330,6 +369,7 @@ bool tud_audio_get_req_entity_cb(uint8_t rhport, tusb_control_request_t const *p
 }
 
 // ---------------------------------------------------------------------------
+#if CFG_TUD_HID
 // USB HID callbacks (keyboard; no reports from the host are used)
 // ---------------------------------------------------------------------------
 uint16_t tud_hid_get_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_t report_type,
@@ -342,3 +382,4 @@ void tud_hid_set_report_cb(uint8_t instance, uint8_t report_id, hid_report_type_
                            uint8_t const *buffer, uint16_t bufsize) {
     (void)instance; (void)report_id; (void)report_type; (void)buffer; (void)bufsize;
 }
+#endif

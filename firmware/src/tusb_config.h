@@ -25,15 +25,23 @@ extern "C" {
 
 #define CFG_TUD_ENDPOINT0_SIZE      64
 
-// Classes: one UAC2 microphone and one HID keyboard
+// UAC2 with either diagnostics or the legacy keyboard
 #define CFG_TUD_AUDIO               1
+#if CHUT_BENCH
+#define CFG_TUD_HID                 0
+#define CFG_TUD_CDC                 1
+#define CFG_TUD_CDC_TX_BUFSIZE      512
+#define CFG_TUD_CDC_RX_BUFSIZE      64
+// The application supplies exactly one packet per IN callback.
+#define CFG_TUD_AUDIO_EP_IN_FLOW_CONTROL 0
+#else
 #define CFG_TUD_HID                 1
 #define CFG_TUD_CDC                 0
+#define CFG_TUD_HID_EP_BUFSIZE      16
+#endif
 #define CFG_TUD_MSC                 0
 #define CFG_TUD_MIDI                0
 #define CFG_TUD_VENDOR              0
-
-#define CFG_TUD_HID_EP_BUFSIZE      16
 
 // Audio: 48 kHz, 16-bit, mono
 #define CFG_TUD_AUDIO_FUNC_1_SAMPLE_RATE              48000
