@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1370" height="1100" viewBox="0 0 1370 1100"><title>Chut wiring diagram with USB on the right</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1370" height="1100" viewBox="0 0 1370 1100"><title>Chut wiring with the mic rotated 180° and USB on the right</title>
 <rect x="0" y="0" width="1370" height="1100" rx="0" fill="#f8fafc" stroke="none" stroke-width="1"/>
 <text font-family="DejaVu Sans,sans-serif" x="48" y="58" text-anchor="start" font-size="40" fill="#172c42" font-weight="700">Chut  /  Bench wiring</text>
-<text font-family="DejaVu Sans,sans-serif" x="48" y="99" text-anchor="start" font-size="23" fill="#495f75" font-weight="400">Top view   •   USB-C points right   •   Unplug USB before wiring</text>
+<text font-family="DejaVu Sans,sans-serif" x="48" y="99" text-anchor="start" font-size="23" fill="#495f75" font-weight="400">Top view   •   Mic rotated 180°   •   USB-C points right   •   Unplug USB before wiring</text>
 <rect x="455" y="171" width="730" height="220" rx="24" fill="#172c42" stroke="none" stroke-width="1"/>
 <rect x="1160" y="227" width="113" height="106" rx="12" fill="#b3c2cf" stroke="#263e56" stroke-width="3"/>
 <rect x="1258" y="243" width="79" height="74" rx="7" fill="#263e56" stroke="none" stroke-width="1"/>
@@ -29,31 +29,28 @@
 <text font-family="DejaVu Sans,sans-serif" x="1120" y="352" text-anchor="middle" font-size="24" fill="#a1b3c2" font-weight="700">5V</text>
 <circle cx="1120" cy="376" r="10" fill="#52657a" stroke="#b5c3d1" stroke-width="3"/>
 <text font-family="DejaVu Sans,sans-serif" x="1120" y="431" text-anchor="middle" font-size="19" fill="#495f75" font-weight="400">Unused</text>
-<rect x="45" y="434" width="264" height="461" rx="18" fill="#172c42" stroke="none" stroke-width="1"/>
-<text font-family="DejaVu Sans,sans-serif" x="68" y="481" text-anchor="start" font-size="23" fill="#fff" font-weight="700">ICS-43434</text>
-<text font-family="DejaVu Sans,sans-serif" x="68" y="511" text-anchor="start" font-size="20" fill="#b5cadc" font-weight="400">I²S mic</text>
-<text font-family="DejaVu Sans,sans-serif" x="268" y="478" text-anchor="end" font-size="23" fill="#fff" font-weight="700">3V</text>
-<text font-family="DejaVu Sans,sans-serif" x="268" y="556" text-anchor="end" font-size="23" fill="#fff" font-weight="700">GND</text>
-<text font-family="DejaVu Sans,sans-serif" x="268" y="634" text-anchor="end" font-size="23" fill="#fff" font-weight="700">BCLK</text>
-<text font-family="DejaVu Sans,sans-serif" x="268" y="712" text-anchor="end" font-size="23" fill="#fff" font-weight="700">DOUT</text>
-<text font-family="DejaVu Sans,sans-serif" x="268" y="790" text-anchor="end" font-size="23" fill="#fff" font-weight="700">LRCL</text>
-<text font-family="DejaVu Sans,sans-serif" x="268" y="868" text-anchor="end" font-size="23" fill="#fff" font-weight="700">SEL</text>
-<circle cx="94" cy="577" r="25" fill="#f8fafc" stroke="#e1ba7d" stroke-width="6"/>
-<circle cx="94" cy="828" r="25" fill="#f8fafc" stroke="#e1ba7d" stroke-width="6"/>
-<path d="M1020 376 V466 H1273 V942 H95" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1020 376 V466 H1273 V942 H95" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M293 548 H377 V942" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M293 548 H377 V942" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M293 860 H377" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="377" cy="860" r="9" fill="#263e56" stroke="none" stroke-width="0"/>
-<path d="M920 376 V438 H425 V470 H293" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M920 376 V438 H425 V470 H293" stroke="#cb3040" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M520 186 V139 H342 V626 H293" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M520 186 V139 H342 V626 H293" stroke="#b77a00" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M520 376 V782 H293" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M520 376 V782 H293" stroke="#08775c" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M620 376 V704 H293" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M620 376 V704 H293" stroke="#d05816" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="DejaVu Sans,sans-serif" x="120" y="196" font-size="26" fill="#b77a00" font-weight="700">D6  →  BCLK</text>
+<text font-family="DejaVu Sans,sans-serif" x="120" y="240" font-size="26" fill="#08775c" font-weight="700">D7  →  LRCL</text>
+<text font-family="DejaVu Sans,sans-serif" x="120" y="284" font-size="26" fill="#d05816" font-weight="700">D8  ←  DOUT</text>
+<text font-family="DejaVu Sans,sans-serif" x="120" y="341" font-size="25" fill="#cb3040" font-weight="700">Use 3.3 V only</text>
+<text font-family="DejaVu Sans,sans-serif" x="120" y="377" font-size="21" fill="#495f75" font-weight="400">Follow the mic labels.</text>
+<rect x="300" y="447" width="264" height="448" rx="18" fill="#172c42"/>
+<circle cx="515" cy="501" r="25" fill="#f8fafc" stroke="#e1ba7d" stroke-width="6"/>
+<circle cx="515" cy="752" r="25" fill="#f8fafc" stroke="#e1ba7d" stroke-width="6"/>
+<text font-family="DejaVu Sans,sans-serif" x="421" y="837" font-size="21" fill="#fff" font-weight="700">ICS-43434</text>
+<text font-family="DejaVu Sans,sans-serif" x="421" y="868" font-size="19" fill="#b5cadc" font-weight="400">I²S mic</text>
+<path d="M1020 376 V466 H1273 V942 H65" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1020 376 V466 H1273 V942 H65" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M316 470 H256 V782" stroke="#263e56" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 12"/>
+<path d="M316 782 H232 V837 H120 V942" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M920 376 V480 H641 V916 H190 V860 H316" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M920 376 V480 H641 V916 H190 V860 H316" stroke="#cb3040" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 186 V139 H63 V704 H316" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 186 V139 H63 V704 H316" stroke="#b77a00" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M620 376 V429 H124 V626 H316" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M620 376 V429 H124 V626 H316" stroke="#d05816" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 376 V406 H188 V548 H316" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M520 376 V406 H188 V548 H316" stroke="#08775c" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M720 376 V649" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M720 376 V649" stroke="#1667c9" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M820 376 V509 H1005 V571" stroke="#f8fafc" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -72,24 +69,24 @@
 <circle cx="920" cy="376" r="10" fill="#cb3040" stroke="#fff" stroke-width="2"/>
 <circle cx="1020" cy="376" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
 <circle cx="1020" cy="376" r="10" fill="#263e56" stroke="#fff" stroke-width="2"/>
-<circle cx="293" cy="470" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
-<circle cx="293" cy="470" r="10" fill="#cb3040" stroke="#fff" stroke-width="2"/>
-<circle cx="293" cy="548" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
-<circle cx="293" cy="548" r="10" fill="#263e56" stroke="#fff" stroke-width="2"/>
-<circle cx="293" cy="626" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
-<circle cx="293" cy="626" r="10" fill="#b77a00" stroke="#fff" stroke-width="2"/>
-<circle cx="293" cy="704" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
-<circle cx="293" cy="704" r="10" fill="#d05816" stroke="#fff" stroke-width="2"/>
-<circle cx="293" cy="782" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
-<circle cx="293" cy="782" r="10" fill="#08775c" stroke="#fff" stroke-width="2"/>
-<circle cx="293" cy="860" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
-<circle cx="293" cy="860" r="10" fill="#263e56" stroke="#fff" stroke-width="2"/>
-<text font-family="DejaVu Sans,sans-serif" x="48" y="175" text-anchor="start" font-size="27" fill="#b77a00" font-weight="700">D6  →  BCLK</text>
-<text font-family="DejaVu Sans,sans-serif" x="48" y="223" text-anchor="start" font-size="27" fill="#08775c" font-weight="700">D7  →  LRCL</text>
-<text font-family="DejaVu Sans,sans-serif" x="48" y="271" text-anchor="start" font-size="27" fill="#d05816" font-weight="700">D8  ←  DOUT</text>
-<text font-family="DejaVu Sans,sans-serif" x="48" y="330" text-anchor="start" font-size="25" fill="#cb3040" font-weight="700">Use 3.3 V only</text>
-<text font-family="DejaVu Sans,sans-serif" x="48" y="367" text-anchor="start" font-size="21" fill="#495f75" font-weight="400">Follow the mic labels.</text>
-<text font-family="DejaVu Sans,sans-serif" x="48" y="395" text-anchor="start" font-size="21" fill="#495f75" font-weight="400">Wire colors may differ.</text>
+<circle cx="316" cy="470" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="316" cy="470" r="10" fill="#263e56" stroke="#fff" stroke-width="2"/>
+<text font-family="DejaVu Sans,sans-serif" x="342" y="478" font-size="23" fill="#fff" font-weight="700">SEL</text>
+<circle cx="316" cy="548" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="316" cy="548" r="10" fill="#08775c" stroke="#fff" stroke-width="2"/>
+<text font-family="DejaVu Sans,sans-serif" x="342" y="556" font-size="23" fill="#fff" font-weight="700">LRCL</text>
+<circle cx="316" cy="626" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="316" cy="626" r="10" fill="#d05816" stroke="#fff" stroke-width="2"/>
+<text font-family="DejaVu Sans,sans-serif" x="342" y="634" font-size="23" fill="#fff" font-weight="700">DOUT</text>
+<circle cx="316" cy="704" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="316" cy="704" r="10" fill="#b77a00" stroke="#fff" stroke-width="2"/>
+<text font-family="DejaVu Sans,sans-serif" x="342" y="712" font-size="23" fill="#fff" font-weight="700">BCLK</text>
+<circle cx="316" cy="782" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="316" cy="782" r="10" fill="#263e56" stroke="#fff" stroke-width="2"/>
+<text font-family="DejaVu Sans,sans-serif" x="342" y="790" font-size="23" fill="#fff" font-weight="700">GND</text>
+<circle cx="316" cy="860" r="15" fill="#f1cb83" stroke="none" stroke-width="0"/>
+<circle cx="316" cy="860" r="10" fill="#cb3040" stroke="#fff" stroke-width="2"/>
+<text font-family="DejaVu Sans,sans-serif" x="342" y="868" font-size="23" fill="#fff" font-weight="700">3V</text>
 <text font-family="DejaVu Sans,sans-serif" x="743" y="561" text-anchor="start" font-size="25" fill="#1667c9" font-weight="700">D9</text>
 <text font-family="DejaVu Sans,sans-serif" x="743" y="592" text-anchor="start" font-size="24" fill="#172c42" font-weight="700">Button</text>
 <path d="M720 754 V942" stroke="#263e56" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -109,11 +106,14 @@
 <text font-family="DejaVu Sans,sans-serif" x="1040" y="701" text-anchor="start" font-size="20" fill="#7e45ad" font-weight="700">+  Long leg</text>
 <text font-family="DejaVu Sans,sans-serif" x="1040" y="830" text-anchor="start" font-size="20" fill="#263e56" font-weight="700">−  Short leg</text>
 <text font-family="DejaVu Sans,sans-serif" x="1040" y="880" text-anchor="start" font-size="22" fill="#495f75" font-weight="700">Optional LED</text>
-<text font-family="DejaVu Sans,sans-serif" x="401" y="865" text-anchor="start" font-size="20" fill="#495f75" font-weight="400">Optional jumper</text>
-<circle cx="377" cy="942" r="10" fill="#263e56" stroke="none" stroke-width="0"/>
+<path d="M66 761 H105" stroke="#263e56" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 9"/>
+<text font-family="DejaVu Sans,sans-serif" x="65" y="793" font-size="19" fill="#495f75" font-weight="400">Optional SEL</text>
+<text font-family="DejaVu Sans,sans-serif" x="65" y="818" font-size="19" fill="#495f75" font-weight="400">jumper</text>
+<circle cx="256" cy="782" r="9" fill="#263e56" stroke="none" stroke-width="0"/>
+<circle cx="120" cy="942" r="10" fill="#263e56" stroke="none" stroke-width="0"/>
 <circle cx="720" cy="942" r="10" fill="#263e56" stroke="none" stroke-width="0"/>
 <circle cx="1005" cy="942" r="10" fill="#263e56" stroke="none" stroke-width="0"/>
-<text font-family="DejaVu Sans,sans-serif" x="92" y="922" text-anchor="start" font-size="22" fill="#263e56" font-weight="700">Shared GND rail</text>
+<text font-family="DejaVu Sans,sans-serif" x="296" y="970" font-size="20" fill="#263e56" font-weight="700">Shared GND rail</text>
 <rect x="44" y="983" width="1282" height="88" rx="16" fill="#e5effb" stroke="none" stroke-width="1"/>
 <text font-family="DejaVu Sans,sans-serif" x="68" y="1018" text-anchor="start" font-size="23" fill="#1667c9" font-weight="700">Button test</text>
 <text font-family="DejaVu Sans,sans-serif" x="253" y="1018" text-anchor="start" font-size="22" fill="#172c42" font-weight="400">Use diagonally opposite legs on a 4-pin tactile switch.</text>
