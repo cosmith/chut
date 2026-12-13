@@ -97,8 +97,9 @@ These numbers aren't published anywhere, and the CAD needs them:
    - Lay the foam disc into the pocket.
    - Put the mic board on top, **sound hole toward the grille**, resting on the shelf.
 5. **Cable:**
-   - Plug the cable into the XIAO. Lay the cable in the slot below the plug, curving it gently toward the centre of the exit.
-   - Dry-fit the two boot halves around the cable. Bond each wide end to its own shell half with an adhesive compatible with the printed materials. Keep glue clear of the seam and cable.
+   - Plug the cable into the XIAO with the host end disconnected.
+   - For the [v31 wired shell](print/README.md#wired-xiao-and-molded-usb-c-collar-v31), let the molded collar pass straight through the slot. Check the shoulder against the end stop. Skip the separate boot.
+   - For the original shell, curve the cable gently toward the centre of the exit. Dry-fit the two boot halves around it. Bond each wide end to its own shell half with an adhesive compatible with the printed materials. Keep glue clear of the seam and cable.
 6. **Back half:** lay the XIAO on its rails, components facing the front half.
 7. **Wires:** route them along the sides, past the switch. Tape them down with Kapton if they spring up.
 8. **Close:**

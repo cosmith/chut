@@ -1,10 +1,29 @@
-# Test print: Chut stick (v29)
+# Printing the Chut stick
+
+## Wired XIAO and molded USB-C collar (v31)
+
+Start with the [60 mm fit test](Chut-v31-XIAO-fit-A1-mini.3mf). It includes the cable exit, board rails, two snaps and lower screw mount. Once it closes freely, print the [118 mm full shell](Chut-v31-XIAO-shell-A1-mini.3mf). Use both v31 halves together. The lower screw has moved 3 mm toward the button, so the old halves won't line up.
+
+Open each file as a **project** in Bambu Studio. Use an A1 mini, 0.4 mm nozzle, textured PEI plate and PLA at 100% scale. Keep the two halves upright, with the supplied 8 mm brims and build-plate tree supports. Each project uses 0.12 mm High Quality and four walls. The halves are separate. Reuse the existing keycap and the cable's own molded strain relief.
+
+Bambu Studio estimates 2 h 42 min and 14.3 g of PLA for the fit test, or 5 h 58 min and 34.2 g for the full shell.
+
+![XIAO and plug test section](../cad/renders/history/v31_xiao-fit.png)
+
+1. Remove all brims and supports, particularly beneath the rails. Disconnect the host end of the cable.
+2. Seat the plug fully in the XIAO. Lay the board on the narrow rails with components facing the front. The wide plug body sits inside the case, with the narrow collar passing straight through the 8 mm slot.
+3. Keep the solder rows clear of the seam. Route the wires around the post, now 55 mm from the cable end. Close by hand, leaving the screws out. Stop if the board lifts, the seam springs open or the wires pull taut.
+4. Check for movement. If the plug can slide enough to loosen the connection, fit a split spacer between the wide shoulder and the end wall before final assembly. Leave a small gap so the spacer doesn't push on the socket.
+
+The case allows 23.55 mm between the modeled socket face and end stop. CAD checks cover a 13.5 × 8 × 23 mm plug body, a 7.2 mm collar and 3.5 mm above the PCB along both pad rows. These are test dimensions. Check the real cable, solder and wires with the short print.
+
+## Earlier prints (v29 and v30)
 
 Every STL here is already in its print orientation and sitting on the bed: import it and slice, no rotating needed. Regenerate the STLs with `python3 cad/export_print.py`. The exporter checks each mesh before replacing the previous file.
 
 Run `python3 cad/check_print.py` to validate the saved STLs and compare the two button-test meshes with the A1 mini project. The check requires at least 3 mm of material over the MX cross and room for both 4 mm brims. If you change the test or key, update the Bambu Studio project separately and run the check again.
 
-## Full A1 mini print with an existing keycap
+## Original A1 mini shell with separate cable boot
 
 Open [Chut-full-no-keycap-A1-mini.3mf](Chut-full-no-keycap-A1-mini.3mf) as a **project** in Bambu Studio. The plate has the two 118 mm upright shell halves and both cable boot halves. The back includes the switch mount. Use your existing v29/v30 keycap.
 

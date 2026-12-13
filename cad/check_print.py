@@ -34,17 +34,17 @@ def check_mesh(name, mesh):
             raise ValueError("Leave room for two independent 4 mm brims")
 
 
-def check_project():
+def check_project(project_path=PRINT / "Chut-v30-A1-mini.3mf", names=(TEST, KEY), directory=PRINT):
     # Bambu Studio recentres each STL in its own object file.
-    with ZipFile(PRINT / "Chut-v30-A1-mini.3mf") as project:
-        for i, name in enumerate((TEST, KEY), 1):
+    with ZipFile(project_path) as project:
+        for i, name in enumerate(names, 1):
             root = ET.fromstring(project.read(f"3D/Objects/object_{i}.model"))
             vertices = [[float(v.attrib[k]) for k in ("x", "y", "z")]
                         for v in root.iterfind(".//{*}vertex")]
             faces = [[int(f.attrib[k]) for k in ("v1", "v2", "v3")]
                      for f in root.iterfind(".//{*}triangle")]
             packed = trimesh.Trimesh(vertices, faces, process=False)
-            stl = trimesh.load(PRINT / f"{name}.stl")
+            stl = trimesh.load(directory / f"{name}.stl")
             if packed.triangles.shape != stl.triangles.shape or not np.allclose(
                     packed.triangles - packed.bounds[0], stl.triangles - stl.bounds[0],
                     rtol=0, atol=1e-4):

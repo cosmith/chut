@@ -452,8 +452,9 @@ def seam_joint(front, back, z0, z1, R, mode="tongue"):
 
 
 def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0), internals=True,
-                joint="tongue", plate="fused"):
+                joint="tongue", plate="fused", wired=False):
     """key_size: (length along the tube, width across it) of the custom key.
+    wired: use v31 solder clearance and the cable's own molded collar.
     plate: "fused" (two clip ledges built into the back half, v26) or "loose"
     (the separate square switch plate on ribs and posts, for the flat halves)."""
     L, D = STICK_L, STICK_D
@@ -535,7 +536,8 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     led_pipe = Pos(0, -surf + 1.5, led_z) * Rot(90, 0, 0) * Cylinder(1.25, 3.1)
 
     # Captive cable: round exit and strain-relief boot in the bottom end
-    shell, boot = cable_exit(shell)
+    if not wired:
+        shell, boot = cable_exit(shell)
 
     extra = {}
     if internals:
@@ -546,22 +548,38 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         # USB-C facing down into the captive plug.
         xiao_z0, xiao_yb = 6.0 + PLUG_L + 3.0, 0.7    # board's front face 0.3 mm past the seam, so the front half's clips stay on their side
         y_usb = xiao_yb - XIAO_T - 1.6
-        plug = usb_plug(xiao_z0 + 3.6 - 1.0 - 7.3 / 2, y_usb)       # tongue fully in the receptacle
-        # Leave 0.3 mm under the overmold. A slot open to the seam lets
-        # the cable bend from the offset USB plug to the centred exit.
-        stop_top = plug.bounding_box().min.Z - 0.3
+        socket_z = xiao_z0 + 3.6 - 1.0 - 7.3 / 2
+        if wired:
+            # Leave the molded collar outside. The end wall catches the
+            # wider shoulder. Keep the channel open all the way to the seam.
+            stop_top, radius = 2.4, 4.0
+            plug = Pos(0, y_usb, socket_z - 11.5) * Box(13.5, 8, 23)
+            plug += Pos(0, y_usb, socket_z - 27) * Cylinder(3.6, 9)
+        else:
+            plug = usb_plug(socket_z, y_usb)
+            stop_top = plug.bounding_box().min.Z - 0.3
+            radius = CABLE_D / 2 + 0.45
         stop = disk(WALL - 0.1, stop_top - WALL + 0.1)
-        radius = CABLE_D / 2 + 0.45
         channel = Pos(0, y_usb / 2, 0) * Box(2 * radius, abs(y_usb), 20)
         for y in (y_usb, 0):
             channel += Pos(0, y, 0) * Cylinder(radius, 20)
         shell += stop - channel
+        if wired:
+            shell -= channel
 
         board = xiao_board(xiao_z0, xiao_yb)
         for sx in (-1, 1):
             # Extend each rail to the board end. The small stop above it
             # prints on the rail instead of spanning the empty bore.
             rail_z = xiao_z0 + XIAO_L / 2 + 0.5
+            if wired:
+                # Support the underside inboard of the pads. Keep both
+                # solder rows clear all the way to the wire exit.
+                x = sx * 5.5
+                rail = Pos(x, xiao_yb + 4.5, rail_z + 0.25) * Box(1.6, 9, XIAO_L - 0.5)
+                rail += Pos(x, 3.3, xiao_z0 + XIAO_L + 1.5) * Box(1.6, 6.6, 2)
+                shell += rail & disk(0, L, ri + 1)
+                continue
             rail = Pos(sx * 8.0, xiao_yb + 3.0, rail_z) * Box(3.2, 6.0, XIAO_L - 1.0)
             rail += Pos(sx * 8.0, 2.0, xiao_z0 + XIAO_L + 1.4) * Box(3.2, 4.0, 2.8)
             # foot down to the split face, outside the board edge, so the rail grows from the bed
@@ -569,6 +587,10 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
             shell = shell + (rail & disk(0, L))
             clip = Pos(sx * 8.3, xiao_yb - XIAO_T - 3.0, xiao_z0 + XIAO_L / 2) * Box(1.4, 6.0, 6.0)
             shell = shell + (clip & disk(0, L))
+
+        if wired:
+            # Limit lift over the metal receptacle, clear of the pad rows.
+            shell += Pos(0, -7.5, xiao_z0 + 1.5) * Box(6, 6, 3)
 
         plate_t = 1.5
         # Pocket in the back half around the switch body: the pointed-arch ceiling
@@ -637,7 +659,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     # Screws on the back into heat-set inserts in bosses on the front half,
     # placed between the parts: under the switch and between key and mic.
     screws, inserts = [], []
-    for z in (52.0, 104.0):
+    for z in (55.0 if wired else 52.0, 104.0):
         rb = 3.0
         tear = lambda y: (Pos(0, y, z) * Rot(90, 0, 0) * Cylinder(rb, R)) + (Pos(0, y, z) * Rot(0, 45, 0) * Box(rb * 1.414, R, rb * 1.414))
         boss_f = tear(-R / 2 - 0.1)
@@ -658,6 +680,11 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
             - (Pos(0, 0, j_z0 - 1) * Cylinder(9.2, j_z1 - j_z0 + 2, align=(Align.CENTER, Align.CENTER, Align.MIN)))
         bead = bead_ring & (Pos(0, 0, j_z0) * Box(2 * R, 5.0, j_z1 - j_z0, align=(Align.CENTER, Align.CENTER, Align.MIN)))
         shell = shell + bead
+        if wired:
+            # At the pad rows the seam bead can otherwise crowd the wires.
+            # Leave 0.75 mm before the grooves at |x| = 10.1.
+            for sx in (-1, 1):
+                shell -= Pos(sx * 7.9, 0, xiao_z0 + XIAO_L / 2) * Box(2.9, 8, XIAO_L + 3)
     front, back = split_front_back(shell, y_split=0.0)
     if internals and joint != "none":
         front, back, joint_parts = seam_joint(front, back, j_z0 + 2, j_z1 - 2, R, mode=joint)
@@ -665,7 +692,9 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     if internals and fused_plate is not None:
         back = back + fused_plate          # added after the split: the ledges reach 0.8 mm past the seam
     parts = {"front": front, "back": back, "button": cap, "switch": switch,
-             "led": led_pipe, "boot": boot, **extra}
+             "led": led_pipe, **extra}
+    if not wired:
+        parts["boot"] = boot
     for k, sc in enumerate(screws):
         parts[f"screw{k}"] = sc
     for k, ins in enumerate(inserts):

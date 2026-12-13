@@ -2,7 +2,13 @@
 
 Concept CAD of the stick, with preview renders in a Teenage Engineering-inspired style: dark grey case, purple keycap, small lowercase labels. The walkie-talkie and the other stick variants were dropped after v10. They remain in `renders/history/` and in git.
 
-## Current design (v29)
+## Wired XIAO variant (v31)
+
+Use `python3 cad/export_wired.py cad/out/wired --check-projects` to regenerate the four upright meshes and compare them with the [A1 mini projects](../print/README.md#wired-xiao-and-molded-usb-c-collar-v31). The exporter checks the board, solder and plug envelopes, screw alignment and mesh integrity. Omit `--check-projects` when iterating on a new design.
+
+`build_stick(wired=True)` keeps the 118 mm body and key geometry. It moves the lower screw from 52 to 55 mm, moves the rails inboard of the pads and replaces the two lid clips with a stop above the USB receptacle. The molded collar passes through an 8 mm slot. The 60 mm test is a cut of this same assembly. The original exporter still generates the earlier shell and separate boot.
+
+## Base design (v29)
 
 | | |
 |---|---|
