@@ -7,7 +7,7 @@ import numpy as np
 import trimesh
 from trimesh.intersections import mesh_plane, plane_lines
 
-from build_models import ANKER_TAIL, build_stick
+from build_models import ANKER_TAIL, XIAO_L, build_stick
 from check_print import PRINT, check_mesh, check_project
 
 
@@ -27,16 +27,25 @@ def check_bores(mesh, side, tail):
             raise ValueError(f"{side} screw mount at {z} mm has unexpected section {local}")
 
 
-def export_wired(directory, anker=False):
+def export_wired(directory, anker=False, xiao_shift=0.0):
     directory.mkdir(parents=True, exist_ok=True)
-    parts = build_stick(wired=True, anker=anker)
+    parts = build_stick(wired=True, anker=anker, xiao_shift=xiao_shift)
     tail = ANKER_TAIL if anker else 0.0
+    board_end = parts["xiao"].bounding_box().max.Z
+    if anker:
+        key_centre = parts["button"].bounding_box().center().Z
+        if not np.isclose(key_centre - board_end, 28.0 - xiao_shift):
+            raise ValueError("Unexpected distance from XIAO edge to key centre")
     # Include the two snap positions, end stops and first screw post.
     test_region = Pos(0, 0, 30) * Box(40, 40, 60)
     # Allow for solder on either face along both rows of pads.
     envelopes = {name: parts[name] for name in ("xiao", "plug")}
     for x in (-7.75, 7.75):
-        envelopes[f"pads {x}"] = Pos(x, 0, 37.5 + tail) * Box(2.5, 7.6, 21)
+        envelopes[f"pads {x}"] = Pos(x, 0, board_end - XIAO_L / 2) * Box(2.5, 7.6, XIAO_L)
+        if anker:
+            # Check a clear path along each solder row past the lower post.
+            side_x = np.sign(x) * 7.5
+            envelopes[f"wires {x}"] = Pos(side_x, -1.75, (board_end + 62) / 2) * Box(2, 2.5, 62 - board_end)
     for side in ("front", "back"):
         shell = parts[side]
         for name, envelope in envelopes.items():
@@ -69,11 +78,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--check-projects", action="store_true", help="compare with both saved 3MF projects")
-    parser.add_argument("--anker", action="store_true", help="use the v32 braided Anker cable")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--anker", action="store_true", help="use the v32 braided Anker cable")
+    versions.add_argument("--v33", action="store_true", help="move the Anker mount 3 mm closer to the key")
     args = parser.parse_args()
-    export_wired(args.directory, args.anker)
-    if args.check_projects:
+    if args.v33:
+        variant = "v33-Anker"
+        export_wired(args.directory, anker=True, xiao_shift=3.0)
+    else:
         variant = "v32-Anker" if args.anker else "v31-XIAO"
+        export_wired(args.directory, anker=args.anker)
+    if args.check_projects:
         for project, label in (("fit", "Fit"), ("shell", "Chut")):
             check_project(PRINT / f"Chut-{variant}-{project}-A1-mini.3mf",
                           (f"{label}-back", f"{label}-front"), args.directory)

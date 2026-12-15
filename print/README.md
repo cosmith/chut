@@ -1,5 +1,13 @@
 # Printing the Chut stick
 
+## XIAO closer to the key (v33)
+
+Open the [119 mm shell](Chut-v33-Anker-shell-A1-mini.3mf) or [60 mm fit test](Chut-v33-Anker-fit-A1-mini.3mf) as a Bambu Studio project. Use the A1 mini, 0.4 mm nozzle, textured PEI plate and PLA at 100% scale. Keep the 8 mm brims and tree supports. Reuse your keycap. The slicer estimates 6 h 03 min and 35.3 g for the full shell, or 2 h 46 min and 15.1 g for the fit test.
+
+![Before and after moving the XIAO toward the key](../cad/renders/history/v33_xiao.png)
+
+Use both v33 halves. The XIAO, rails and Anker stop move 3 mm toward the key. The cable end thickens to 5.5 mm and the opening stays 5.4 mm wide. The estimated 46 mm seated length and assembly steps below still apply. Route the wires along the sides of the screw post. The centre gap between the board edge and post is only 1 mm. Dry-fit without screws before powering up.
+
 ## Braided Anker cable (v32)
 
 Use this version when the braid starts directly at the black plug body. The photos suggest a 20 mm plug body and about 46 mm from the far edge of the XIAO to the start of the braid with the cable fully seated. The model allows 47 mm between the end stops, including 0.5 mm clearance at each end for a 46 mm assembly. Verify the fit before printing the full shell.

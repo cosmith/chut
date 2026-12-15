@@ -459,12 +459,15 @@ def seam_joint(front, back, z0, z1, R, mode="tongue"):
 
 
 def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0), internals=True,
-                joint="tongue", plate="fused", wired=False, anker=False):
+                joint="tongue", plate="fused", wired=False, anker=False, xiao_shift=0.0):
     """key_size: (length along the tube, width across it) of the custom key.
     wired: use v31 solder clearance and the cable's own molded collar.
     anker: use the same mounts with the v32 braided cable exit.
+    xiao_shift: move the XIAO and Anker stop toward the key in mm.
     plate: "fused" (two clip ledges built into the back half, v26) or "loose"
     (the separate square switch plate on ribs and posts, for the flat halves)."""
+    if xiao_shift and (not anker or not internals or not 0 <= xiao_shift <= 3.0):
+        raise ValueError("The Anker mount allows a 0 to 3 mm shift toward the key")
     wired = wired or anker
     tail = ANKER_TAIL if anker else 0.0
     L, D = STICK_L + tail, STICK_D
@@ -557,12 +560,14 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         # Board: XIAO lying flat, back face on two rails in the back half,
         # USB-C facing down into the captive plug.
         xiao_z0, xiao_yb = 6.0 + PLUG_L + 3.0 + tail, 0.7    # board's front face 0.3 mm past the seam, so the front half's clips stay on their side
+        xiao_z0 += xiao_shift
         y_usb = xiao_yb - XIAO_T - 1.6
         socket_z = xiao_z0 + 3.6 - 1.0 - 7.3 / 2
         if anker:
             # Conservative width, thickness and braid envelopes for the
             # photographed cable. The metal section bridges to the socket.
-            stop_top, radius = 2.5, 2.7
+            # Move the retaining face with the board to preserve plug travel.
+            stop_top, radius = 2.5 + xiao_shift, 2.7
             shoulder = xiao_z0 + XIAO_L - ANKER_STACK
             plug = Pos(0, y_usb, shoulder + ANKER_BODY / 2) * Box(11, 8, ANKER_BODY)
             plug += Pos(0, y_usb, shoulder - 4) * Cylinder(2.3, 9)

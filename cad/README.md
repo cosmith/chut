@@ -2,6 +2,10 @@
 
 Concept CAD of the stick, with preview renders in a Teenage Engineering-inspired style: dark grey case, purple keycap, small lowercase labels. The walkie-talkie and the other stick variants were dropped after v10. They remain in `renders/history/` and in git.
 
+## XIAO closer to the key (v33)
+
+Run `python3 cad/export_wired.py cad/out/v33 --v33 --check-projects` to verify the [v33 prints](../print/README.md#xiao-closer-to-the-key-v33). The model uses `build_stick(anker=True, xiao_shift=3.0)`. The board edge is 25 mm from the key centre. The screws and key stay in their v32 positions. The board supports, pad relief and plug stop follow the board. The exporter checks both 2 × 2.5 mm wire paths past the post.
+
 ## Braided Anker cable (v32)
 
 Regenerate and verify the [two v32 projects](../print/README.md#braided-anker-cable-v32) with `python3 cad/export_wired.py cad/out/anker --anker --check-projects`. The two projects contain the same 60 mm cable section. The full body is 119 mm long. The extra millimetre at the cable end moves both screw centres to 56 and 105 mm from that end and preserves the v31 wiring distances.
