@@ -98,6 +98,7 @@ These numbers aren't published anywhere, and the CAD needs them:
    - Put the mic board on top, **sound hole toward the grille**, resting on the shelf.
 5. **Cable:**
    - Plug the cable into the XIAO with the host end disconnected.
+   - For the [v32 braided Anker shell](print/README.md#braided-anker-cable-v32), seat the wide plug shoulder inside the end wall and guide the braid through the flared slot. Skip the separate boot.
    - For the [v31 wired shell](print/README.md#wired-xiao-and-molded-usb-c-collar-v31), let the molded collar pass straight through the slot. Check the shoulder against the end stop. Skip the separate boot.
    - For the original shell, curve the cable gently toward the centre of the exit. Dry-fit the two boot halves around it. Bond each wide end to its own shell half with an adhesive compatible with the printed materials. Keep glue clear of the seam and cable.
 6. **Back half:** lay the XIAO on its rails, components facing the front half.

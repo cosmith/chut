@@ -1,5 +1,22 @@
 # Printing the Chut stick
 
+## Braided Anker cable (v32)
+
+Use this version when the braid starts directly at the black plug body. The photos suggest a 20 mm plug body and about 46 mm from the far edge of the XIAO to the start of the braid with the cable fully seated. The model allows 47 mm between the end stops, including 0.5 mm clearance at each end for a 46 mm assembly. Verify the fit before printing the full shell.
+
+![Open v32 test with simplified XIAO and cable, showing the plug shoulder and screw post](../cad/renders/history/v32_anker.png)
+
+| A1 mini project | Estimated time | PLA |
+|---|---:|---:|
+| [60 mm fit test](Chut-v32-Anker-fit-A1-mini.3mf) | 2 h 41 min | 14.5 g |
+| [119 mm shell](Chut-v32-Anker-shell-A1-mini.3mf) | 6 h 04 min | 34.8 g |
+
+Open as a project in Bambu Studio with a 0.4 mm nozzle, textured PEI plate and PLA. Keep 100% scale, 0.12 mm layers, four walls, upright orientation, tree supports and 8 mm brims. Use both v32 halves together. Reuse the keycap and omit the printed cable boot.
+
+1. Remove brims and supports, especially beneath the rails. Leave the host end unplugged. Seat the plug fully in the board.
+2. Rest the XIAO on its rails with components facing the lid. Only the braid passes through the flared 5.4 mm slot. Keep wires beside the screw post and clear of the seam.
+3. Close the test by hand without screws. Check that the board lies flat, the braid moves freely at the rim and the plug stays seated. If the halves need force, stop and check the seated length and wire routing.
+
 ## Wired XIAO and molded USB-C collar (v31)
 
 Start with the [60 mm fit test](Chut-v31-XIAO-fit-A1-mini.3mf). It includes the cable exit, board rails, two snaps and lower screw mount. Once it closes freely, print the [118 mm full shell](Chut-v31-XIAO-shell-A1-mini.3mf). Use both v31 halves together. The lower screw has moved 3 mm toward the button, so the old halves won't line up.

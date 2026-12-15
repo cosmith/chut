@@ -390,6 +390,13 @@ PLUG_W, PLUG_T, PLUG_L = 12.0, 6.5, 18.0      # typical USB-C overmold, to be me
 CABLE_D = 3.3                                 # Goobay Supersoft, ~3.3 mm
 
 
+# v32 dimensions in mm. Measure the seated stack from the far PCB edge
+# to the braid so the metal exposed beyond the PCB is counted only once.
+ANKER_STACK = 46.0
+ANKER_BODY = 20.0
+ANKER_TAIL = 1.0  # additional length at the cable end only
+
+
 def xiao_board(z0, y_back):
     """XIAO RP2350 placeholder lying in the XZ plane, components toward -Y,
     USB-C receptacle at the low-Z end. y_back: Y of the PCB's back face."""
@@ -452,12 +459,15 @@ def seam_joint(front, back, z0, z1, R, mode="tongue"):
 
 
 def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0), internals=True,
-                joint="tongue", plate="fused", wired=False):
+                joint="tongue", plate="fused", wired=False, anker=False):
     """key_size: (length along the tube, width across it) of the custom key.
     wired: use v31 solder clearance and the cable's own molded collar.
+    anker: use the same mounts with the v32 braided cable exit.
     plate: "fused" (two clip ledges built into the back half, v26) or "loose"
     (the separate square switch plate on ribs and posts, for the flat halves)."""
-    L, D = STICK_L, STICK_D
+    wired = wired or anker
+    tail = ANKER_TAIL if anker else 0.0
+    L, D = STICK_L + tail, STICK_D
     R = D / 2
 
     def prism(a, length, z0=0.0):
@@ -546,10 +556,19 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
 
         # Board: XIAO lying flat, back face on two rails in the back half,
         # USB-C facing down into the captive plug.
-        xiao_z0, xiao_yb = 6.0 + PLUG_L + 3.0, 0.7    # board's front face 0.3 mm past the seam, so the front half's clips stay on their side
+        xiao_z0, xiao_yb = 6.0 + PLUG_L + 3.0 + tail, 0.7    # board's front face 0.3 mm past the seam, so the front half's clips stay on their side
         y_usb = xiao_yb - XIAO_T - 1.6
         socket_z = xiao_z0 + 3.6 - 1.0 - 7.3 / 2
-        if wired:
+        if anker:
+            # Conservative width, thickness and braid envelopes for the
+            # photographed cable. The metal section bridges to the socket.
+            stop_top, radius = 2.5, 2.7
+            shoulder = xiao_z0 + XIAO_L - ANKER_STACK
+            plug = Pos(0, y_usb, shoulder + ANKER_BODY / 2) * Box(11, 8, ANKER_BODY)
+            plug += Pos(0, y_usb, shoulder - 4) * Cylinder(2.3, 9)
+            metal_start = shoulder + ANKER_BODY - 0.1
+            plug += Pos(0, y_usb, (socket_z + metal_start) / 2) * Box(9, 3.4, socket_z - metal_start)
+        elif wired:
             # Leave the molded collar outside. The end wall catches the
             # wider shoulder. Keep the channel open all the way to the seam.
             stop_top, radius = 2.4, 4.0
@@ -566,6 +585,11 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
         shell += stop - channel
         if wired:
             shell -= channel
+        if anker:
+            # Flare only the outer mouth to ease the braid over the rim.
+            mouth = [e for e in shell.edges().group_by(Axis.Z)[0]
+                     if e.bounding_box().size.X < 8 and abs(e.center().X) < 4]
+            shell = chamfer_fn(mouth, length=0.8)
 
         board = xiao_board(xiao_z0, xiao_yb)
         for sx in (-1, 1):
@@ -660,6 +684,7 @@ def build_stick(profile="round", key="custom", chamfer=2.0, key_size=(24.0, 14.0
     # placed between the parts: under the switch and between key and mic.
     screws, inserts = [], []
     for z in (55.0 if wired else 52.0, 104.0):
+        z += tail
         rb = 3.0
         tear = lambda y: (Pos(0, y, z) * Rot(90, 0, 0) * Cylinder(rb, R)) + (Pos(0, y, z) * Rot(0, 45, 0) * Box(rb * 1.414, R, rb * 1.414))
         boss_f = tear(-R / 2 - 0.1)

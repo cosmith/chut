@@ -2,6 +2,12 @@
 
 Concept CAD of the stick, with preview renders in a Teenage Engineering-inspired style: dark grey case, purple keycap, small lowercase labels. The walkie-talkie and the other stick variants were dropped after v10. They remain in `renders/history/` and in git.
 
+## Braided Anker cable (v32)
+
+Regenerate and verify the [two v32 projects](../print/README.md#braided-anker-cable-v32) with `python3 cad/export_wired.py cad/out/anker --anker --check-projects`. The two projects contain the same 60 mm cable section. The full body is 119 mm long. The extra millimetre at the cable end moves both screw centres to 56 and 105 mm from that end and preserves the v31 wiring distances.
+
+`build_stick(anker=True)` uses the photo estimate of 46 mm from the far PCB edge to the braid. The plug clearance check uses an 11 × 8 × 20 mm housing and 4.6 mm braid. The 5.4 mm cable slot has a 0.8 mm chamfer at the outer edge. The exporter checks both halves for free travel at 0.4 mm and contact at 0.6 mm when moving the reference plug toward the exit with the board fixed.
+
 ## Wired XIAO variant (v31)
 
 Use `python3 cad/export_wired.py cad/out/wired --check-projects` to regenerate the four upright meshes and compare them with the [A1 mini projects](../print/README.md#wired-xiao-and-molded-usb-c-collar-v31). The exporter checks the board, solder and plug envelopes, screw alignment and mesh integrity. Omit `--check-projects` when iterating on a new design.
